@@ -1008,7 +1008,8 @@ async function abrirModuloAlarma(forceLive = false, silent = false) {
     // Estado de zonas DEBAJO de los botones — estilo Guardian (texto limpio solo con zonas abiertas/alarma/anuladas + nombre)
     let zonasHtml = ''
     if (panelOnline) {
-      const nombres = pn.zonas_nombres || {}
+      window._ultimaZonasNombres = pn.zonas_nombres || {}
+      const nombres = window._ultimaZonasNombres
       const nom = z => nombres[String(z)] ? `Zona ${z} — ${nombres[String(z)]}` : `Zona ${z}`
       const lineas = []
       for (const z of (pn.zonas_alarma || [])) {
@@ -1021,10 +1022,16 @@ async function abrirModuloAlarma(forceLive = false, silent = false) {
         lineas.push(`<div style="color:#cbd5e1;font-size:12px;padding:3px 0">⊘ <strong>${nom(z)}</strong> <span style="opacity:.8">(Anulada)</span></div>`)
       }
       zonasHtml = `<div class="mod-card" style="gap:4px">
-        <div class="mod-label">Estado de zonas</div>
-        ${lineas.length
-          ? lineas.join('')
-          : `<div style="color:#6ee7b7;font-size:12px;padding:2px 0">✅ Todas las zonas cerradas</div>`}
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <div class="mod-label" style="margin:0">Estado de zonas</div>
+          <button class="mod-btn secondary" style="width:auto;padding:3px 8px;font-size:10px" onclick="abrirEditorZonas()">✏️ Nombres</button>
+        </div>
+        <div id="zonas-estado-box">
+          ${lineas.length
+            ? lineas.join('')
+            : `<div style="color:#6ee7b7;font-size:12px;padding:2px 0">✅ Todas las zonas cerradas</div>`}
+        </div>
+        <div id="zonas-editor-box" style="display:none;margin-top:6px"></div>
       </div>`
     }
 
@@ -1076,16 +1083,70 @@ async function abrirModuloAlarma(forceLive = false, silent = false) {
 }
 
 function pedirAnularZona() {
-  const z = prompt('Número de zona a anular (1 a 18):')
+  const z = prompt('Número de zona a anular (1 a 32):')
   if (z === null) return
   const num = parseInt(z.trim(), 10)
-  if (!num || num < 1 || num > 24) { alert('Número de zona inválido'); return }
+  if (!num || num < 1 || num > 48) { alert('Número de zona inválido'); return }
   comandoAlarma('bypass', { zona: num })
 }
 
-function confirmarAnularZona(num) {
-  if (confirm(`¿Anular (bypass) Zona ${num}?`)) {
-    comandoAlarma('bypass', { zona: num })
+function abrirEditorZonas() {
+  const box = document.getElementById('zonas-editor-box')
+  if (!box) return
+  if (box.style.display === 'block') { box.style.display = 'none'; return }
+  const nombres = window._ultimaZonasNombres || {}
+  let rows = ''
+  for (let z = 1; z <= 8; z++) {
+    const val = (nombres[String(z)] || '').replace(/"/g, '&quot;')
+    rows += `<div style="display:flex;align-items:center;gap:6px;margin-bottom:5px">
+      <span style="width:28px;font-size:11px;color:var(--muted)">Z${z}</span>
+      <input id="zn-in-${z}" type="text" maxlength="40" value="${val}" placeholder="Nombre zona ${z}"
+             style="flex:1;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12);border-radius:6px;padding:5px 8px;color:#fff;font-size:12px">
+    </div>`
+  }
+  box.innerHTML = `${rows}
+    <div style="display:flex;gap:6px;margin-top:6px">
+      <button class="mod-btn secondary" style="flex:1;font-size:11px;padding:6px" onclick="agregarZonaExtra()">+ Otra zona (9-32)</button>
+      <button class="mod-btn" style="flex:1;font-size:11px;padding:6px;background:linear-gradient(135deg,#065f46,#10b981)" onclick="guardarNombresZonas()">💾 Guardar</button>
+    </div>`
+  box.style.display = 'block'
+}
+
+function agregarZonaExtra() {
+  const n = prompt('Número de zona (9 a 32):')
+  if (!n) return
+  const num = parseInt(n.trim(), 10)
+  if (!num || num < 1 || num > 48) { alert('Número inválido'); return }
+  const nom = prompt(`Nombre para Zona ${num}:`, (window._ultimaZonasNombres || {})[String(num)] || '')
+  if (nom === null) return
+  window._ultimaZonasNombres = Object.assign({}, window._ultimaZonasNombres || {}, { [String(num)]: nom.trim() })
+  guardarNombresZonas()
+}
+
+async function guardarNombresZonas() {
+  const zonas = Object.assign({}, window._ultimaZonasNombres || {})
+  for (let z = 1; z <= 8; z++) {
+    const el = document.getElementById('zn-in-' + z)
+    if (el) {
+      const v = el.value.trim()
+      if (v) zonas[String(z)] = v
+      else delete zonas[String(z)]
+    }
+  }
+  _setAlarmaBusy(true, 'Guardando zonas...')
+  try {
+    const r = await fetch(API_BASE + '/api/modulo/alarma/zonas', {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + (getToken() || '') },
+      body: JSON.stringify({ zonas })
+    })
+    const d = await r.json()
+    if (!d.ok) { alert(d.error || 'Error guardando zonas'); _setAlarmaBusy(false); return }
+    window._ultimaZonasNombres = d.zonas_nombres || zonas
+    abrirModuloAlarma(true, true)
+  } catch {
+    alert('Error de conexión')
+    _setAlarmaBusy(false)
   }
 }
 

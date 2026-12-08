@@ -1,5 +1,10 @@
 # Changelog — Lima APK
 
+## Build 56 — 2026-12-08
+### Feature: Edición de Nombres de Zonas sincronizada con MySQL (Bunker Dome + Limen Receptor)
+- Botón `✏️ Nombres` en la tarjeta de Estado de Zonas para renombrar zonas (Z1–Z8 y soporte hasta Z32) desde LIMA APK.
+- Nuevo endpoint `PUT /api/modulo/alarma/zonas` en `limen-ai` que guarda directo en `limen.clientes.zonas` (sin riesgo para la EEPROM de la central).
+
 ## Build 55 — 2026-12-08
 ### UX Estilo Guardian: Zonas en texto limpio (hasta 48 zonas) con nombre personalizado
 - Reemplazada la grilla de botones de zonas por una lista de texto limpia debajo de los botones: muestra `✅ Todas las zonas cerradas` o únicamente las zonas abiertas/en alarma/anuladas con su nombre personalizado desde MySQL (`clientes.zonas`).
