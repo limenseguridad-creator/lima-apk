@@ -879,75 +879,168 @@ function cerrarModulo() {
   if (b.classList.contains('lima-amber')) setLimaState('violet')
 }
 
-// ── MI ALARMA ─────────────────────────────────────
-async function abrirModuloAlarma() {
+// ── MI ALARMA (Intelbras 0xE9 / Dahua / Bridge) ───
+async function abrirModuloAlarma(forceLive = false) {
   _abrirModulo('🔔 Mi Alarma')
   try {
     const hdr = { Authorization: 'Bearer ' + (getToken() || '') }
-    const [r, rb] = await Promise.all([
-      fetch(API_BASE + '/api/modulo/alarma', { headers: hdr }),
-      fetch(API_BASE + '/api/modulo/alarma/bridge', { headers: hdr })
+    const panelUrl = API_BASE + '/api/modulo/alarma/panel' + (forceLive ? '?force=1' : '')
+    const [r, rp, rb] = await Promise.all([
+      fetch(API_BASE + '/api/modulo/alarma', { headers: hdr }).catch(() => null),
+      fetch(panelUrl, { headers: hdr }).catch(() => null),
+      fetch(API_BASE + '/api/modulo/alarma/bridge', { headers: hdr }).catch(() => null)
     ])
-    const d  = await r.json()
-    const br = rb.ok ? await rb.json() : { online: false, panel_estado: 'desconocido' }
-    if (!d.ok) {
-      document.getElementById('modulo-body').innerHTML = `<div class="mod-error">${d.error || 'Sin datos'}</div>`
+    const d  = (r && r.ok)  ? await r.json()  : { ok: false, eventos: [] }
+    const pn = (rp && rp.ok) ? await rp.json() : { ok: false, online: false }
+    const br = (rb && rb.ok) ? await rb.json() : { online: false, panel_estado: 'desconocido' }
+
+    if (!d.ok && !pn.ok) {
+      document.getElementById('modulo-body').innerHTML = `<div class="mod-error">${d.error || pn.error || 'Sin datos de alarma'}</div>`
       return
     }
-    const ec = d.estado === 'armado' ? 'armado'
-             : d.estado === 'desarmado' ? 'desarmado'
-             : (d.estado === 'alarma' || d.estado === 'panico') ? 'alarma'
+
+    const panelOnline = Boolean(pn.ok && pn.online !== false && pn.via === 'isecnet')
+    const puedeControlar = panelOnline || Boolean(br.online)
+
+    // Priorizar estado vivo del panel 0xE9 si esta online; sino estado DB receptora
+    let estadoKey = d.estado || 'desconocido'
+    if (panelOnline) {
+      if (pn.firing || pn.sirenActiva) estadoKey = 'alarma'
+      else if (pn.parcial) estadoKey = 'parcial'
+      else estadoKey = pn.armado ? 'armado' : 'desarmado'
+    }
+
+    const ec = (estadoKey === 'armado' || estadoKey === 'parcial') ? 'armado'
+             : estadoKey === 'desarmado' ? 'desarmado'
+             : (estadoKey === 'alarma' || estadoKey === 'panico') ? 'alarma'
              : 'desconocido'
-    const el = { armado:'Armado', desarmado:'Desarmado', alarma:'ALARMA', panico:'PÁNICO', desconocido:'Desconocido' }[d.estado] || d.estado
-    const evHtml = (d.eventos || []).map(ev => {
+    const el = {
+      armado: 'Armado Total',
+      parcial: 'Armado Parcial',
+      desarmado: 'Desarmado',
+      alarma: 'ALARMA',
+      panico: 'PÁNICO',
+      desconocido: 'Desconocido'
+    }[estadoKey] || estadoKey
+
+    const evHtml = (d.eventos || []).slice(0, 15).map(ev => {
       const f = ev.fecha ? new Date(ev.fecha).toLocaleString('es-AR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}) : ''
       return `<div class="mod-evento-row">
         <div class="mod-evento-fecha">${f}</div>
         <div class="mod-evento-desc">${ev.descripcion || ev.zona || '—'}</div>
       </div>`
-    }).join('') + '</div>'
-    const bridgeHtml = br.online
+    }).join('')
+
+    // Info tecnica del panel (modelo, fw, online/offline, boton actualizar)
+    const metaPanel = panelOnline
+      ? `<div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;font-size:11px;color:var(--muted)">
+           <span>🟢 ${pn.modelo || 'Panel Intelbras'}${pn.firmware ? ' v' + pn.firmware : ''}</span>
+           <button class="mod-btn secondary" style="width:auto;padding:4px 10px;font-size:11px" onclick="abrirModuloAlarma(true)">🔄 Actualizar</button>
+         </div>`
+      : `<div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;font-size:11px;color:var(--muted)">
+           <span>${br.online ? '🟢 LIMA Bridge en línea' : '⚪ Panel sin enlace en vivo (vista receptora)'}</span>
+           <button class="mod-btn secondary" style="width:auto;padding:4px 10px;font-size:11px" onclick="abrirModuloAlarma(true)">🔄 Reintentar</button>
+         </div>`
+
+    // Zonas abiertas / alarma si hay
+    let zonasHtml = ''
+    if (panelOnline && ((pn.zonas_abiertas && pn.zonas_abiertas.length) || (pn.zonas_alarma && pn.zonas_alarma.length))) {
+      const zAb = (pn.zonas_abiertas || []).map(z => `<span style="background:rgba(245,158,11,0.2);color:#fbbf24;padding:2px 8px;border-radius:10px;font-size:11px">Zona ${z} abierta</span>`).join(' ')
+      const zAl = (pn.zonas_alarma || []).map(z => `<span style="background:rgba(239,68,68,0.25);color:#f87171;padding:2px 8px;border-radius:10px;font-size:11px">🚨 Zona ${z}</span>`).join(' ')
+      zonasHtml = `<div class="mod-card" style="gap:6px">
+        <div class="mod-label">Zonas activas</div>
+        <div style="display:flex;flex-wrap:wrap;gap:6px">${zAl} ${zAb}</div>
+      </div>`
+    }
+
+    // Particiones A/B si el panel esta particionado
+    let partHtml = ''
+    if (panelOnline && pn.particionado) {
+      partHtml = `<div style="display:flex;gap:8px;margin-top:6px">
+        <button class="mod-btn secondary" style="flex:1;font-size:12px" onclick="comandoAlarma('${pn.particionA ? 'desarmar' : 'armar'}', { particion: 'A' })">
+          ${pn.particionA ? '🔓 Desarmar Part. A' : '🔒 Armar Part. A'}
+        </button>
+        <button class="mod-btn secondary" style="flex:1;font-size:12px" onclick="comandoAlarma('${pn.particionB ? 'desarmar' : 'armar'}', { particion: 'B' })">
+          ${pn.particionB ? '🔓 Desarmar Part. B' : '🔒 Armar Part. B'}
+        </button>
+      </div>`
+    }
+
+    // Salidas PGM 1 y 2 (portones / luces)
+    let pgmHtml = ''
+    if (panelOnline && pn.pgms) {
+      const p1 = Boolean(pn.pgms.pgm1)
+      const p2 = Boolean(pn.pgms.pgm2)
+      pgmHtml = `<div class="mod-card" style="gap:8px">
+        <div class="mod-label">Salidas Auxiliares (PGM)</div>
+        <div style="display:flex;gap:8px">
+          <button class="mod-btn ${p1 ? '' : 'secondary'}" style="flex:1;font-size:12px;${p1 ? 'background:linear-gradient(135deg,#065f46,#10b981)' : ''}"
+                  onclick="comandoAlarma('pgm', { numero: 1, estado: '${p1 ? 'off' : 'on'}' })">
+            ⚡ PGM 1: ${p1 ? 'ON' : 'OFF'}
+          </button>
+          <button class="mod-btn ${p2 ? '' : 'secondary'}" style="flex:1;font-size:12px;${p2 ? 'background:linear-gradient(135deg,#065f46,#10b981)' : ''}"
+                  onclick="comandoAlarma('pgm', { numero: 2, estado: '${p2 ? 'off' : 'on'}' })">
+            ⚡ PGM 2: ${p2 ? 'ON' : 'OFF'}
+          </button>
+        </div>
+      </div>`
+    }
+
+    const controlHtml = puedeControlar
       ? `<div class="mod-card" style="gap:10px">
           <div class="mod-label" style="margin-bottom:2px">Control del panel</div>
           <div style="display:flex;gap:8px">
             <button class="mod-btn danger" style="flex:1" onclick="comandoAlarma('armar')">🔒 Armar</button>
             <button class="mod-btn" style="flex:1;background:linear-gradient(135deg,#065f46,#10b981)" onclick="comandoAlarma('desarmar')">🔓 Desarmar</button>
           </div>
-          <button class="mod-btn secondary" onclick="comandoAlarma('parcial')">🏠 Armado Parcial</button>
+          ${partHtml}
+          ${(pn.firing || pn.sirenActiva) ? `<button class="mod-btn danger" onclick="comandoAlarma('sirena_off')">🔕 Silenciar Sirena</button>` : ''}
         </div>`
       : `<div class="mod-card" style="text-align:center;padding:12px">
-          <div style="font-size:11px;color:var(--muted);letter-spacing:1px;text-transform:uppercase">Panel no conectado</div>
-          <div style="font-size:10px;color:var(--muted);margin-top:4px">Bridge offline — instalar dispositivo LIMA Bridge</div>
+          <div style="font-size:11px;color:var(--muted);letter-spacing:1px;text-transform:uppercase">Control remoto no disponible</div>
+          <div style="font-size:10px;color:var(--muted);margin-top:4px">El panel no mantiene enlace en vivo en este momento</div>
         </div>`
+
     document.getElementById('modulo-body').innerHTML = `
       <div class="mod-card">
         <div class="mod-card-row">
           <div><div class="mod-label">Estado actual</div></div>
           <div class="mod-estado-badge ${ec}">${el}</div>
         </div>
+        ${metaPanel}
       </div>
-      ${bridgeHtml}
+      ${zonasHtml}
+      ${controlHtml}
+      ${pgmHtml}
       ${d.eventos?.length ? `<div class="mod-card">
         <div class="mod-label" style="margin-bottom:6px">Últimos eventos</div>
         ${evHtml}
       </div>` : ''}
     `
-    if (d.estado === 'armado') setEstado('armado','Armado')
-    else if (d.estado === 'desarmado') setEstado('desarmado','Desarmado')
-    else if (d.estado === 'alarma' || d.estado === 'panico') setEstado('panico', el)
+    if (estadoKey === 'armado' || estadoKey === 'parcial') setEstado('armado', el)
+    else if (estadoKey === 'desarmado') setEstado('desarmado', 'Desarmado')
+    else if (estadoKey === 'alarma' || estadoKey === 'panico') setEstado('panico', el)
   } catch {
     document.getElementById('modulo-body').innerHTML = '<div class="mod-error">Error de conexión</div>'
   }
 }
 
-async function comandoAlarma(accion) {
+async function comandoAlarma(accion, extra = {}) {
+  // Pedir PIN de usuario (4 digitos) para desarmar si el usuario desea ingresarlo
+  const payload = { accion, ...extra }
+  if (accion === 'desarmar' && !payload.pin) {
+    const pinIngresado = prompt('Ingresa tu PIN de usuario (4 dígitos) para desarmar:')
+    if (pinIngresado === null) return
+    if (pinIngresado.trim()) payload.pin = pinIngresado.trim()
+  }
+
   const btns = document.querySelectorAll('#modulo-body .mod-btn')
   btns.forEach(b => { b.disabled = true; b.style.opacity = '0.5' })
   try {
     const r = await fetch(API_BASE + '/api/modulo/alarma/comando', {
       method: 'POST',
       headers: { 'Content-Type':'application/json', Authorization: 'Bearer ' + (getToken() || '') },
-      body: JSON.stringify({ accion })
+      body: JSON.stringify(payload)
     })
     const d = await r.json()
     if (!d.ok) {
@@ -955,7 +1048,7 @@ async function comandoAlarma(accion) {
       btns.forEach(b => { b.disabled = false; b.style.opacity = '' })
       return
     }
-    setTimeout(() => abrirModuloAlarma(), 1500)
+    setTimeout(() => abrirModuloAlarma(true), 800)
   } catch {
     alert('Error de conexión')
     btns.forEach(b => { b.disabled = false; b.style.opacity = '' })

@@ -1,5 +1,15 @@
 # Changelog — Lima APK
 
+## Build 53 — 2026-12-08
+### Feature: Control Nativo de Paneles Intelbras (AMT 1000 / AMT 2018 / 4010) vía `0xE9`
+- `abrirModuloAlarma(forceLive)`: consulta en paralelo `/api/modulo/alarma/panel` (protocolo nativo `0xE9` vía JANO `:9010`), `/api/modulo/alarma` (eventos receptora) y `/api/modulo/alarma/bridge` (retrocompatible).
+- Muestra modelo y firmware del panel en vivo, indicador en línea/offline y botón **🔄 Actualizar**.
+- Soporte de **Particiones A/B** dinámicas si el panel está particionado.
+- Visualización de **Zonas abiertas y en alarma** en vivo.
+- Control de **Salidas Auxiliares PGM 1 y PGM 2** (encender/apagar con estado ON/OFF en tiempo real).
+- `comandoAlarma(accion, extra)`: solicita PIN de usuario de 4 dígitos al desarmar y envía comandos explícitos confirmados (sin toggle ciego).
+- Backend `limen-ai`: migradas todas las referencias `*.ldtp.com` restantes (`0` pendientes) hacia `bunkerdome.limenseguridad.com`, `gps.limenseguridad.com` y `159.112.139.247:3000`.
+
 ## Build 52 — 2026-06-06
 ### Fix: Botón Ver en Vivo no visible en Android
 - cam-overlay: z-index:10 para quedar sobre el elemento video nativo.
