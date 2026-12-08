@@ -1,5 +1,9 @@
 # Changelog — Lima APK
 
+## Build 55 — 2026-12-08
+### UX Estilo Guardian: Zonas en texto limpio (hasta 48 zonas) con nombre personalizado
+- Reemplazada la grilla de botones de zonas por una lista de texto limpia debajo de los botones: muestra `✅ Todas las zonas cerradas` o únicamente las zonas abiertas/en alarma/anuladas con su nombre personalizado desde MySQL (`clientes.zonas`).
+
 ## Build 54 — 2026-12-08
 ### UX & Control Completo: Botones Fijos, Spinner 3 Anillos, Zonas, Noche y Anular Zona
 - Botones fijos en **Mi Alarma**: al enviar comandos o actualizar ya no se borra el contenido de la pantalla; aparece un indicador compacto con 3 semicírculos concéntricos girando en distintos sentidos y velocidades.

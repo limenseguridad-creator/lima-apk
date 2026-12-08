@@ -1005,22 +1005,26 @@ async function abrirModuloAlarma(forceLive = false, silent = false) {
           <div style="font-size:10px;color:var(--muted);margin-top:4px">El panel no mantiene enlace en vivo en este momento</div>
         </div>`
 
-    // Estado de zonas DEBAJO de los botones (grilla Z1..Z8 + extras si hay abiertas/alarma > 8)
+    // Estado de zonas DEBAJO de los botones — estilo Guardian (texto limpio solo con zonas abiertas/alarma/anuladas + nombre)
     let zonasHtml = ''
     if (panelOnline) {
-      const ab = new Set(pn.zonas_abiertas || [])
-      const al = new Set(pn.zonas_alarma || [])
-      const by = new Set(pn.zonas_bypass || [])
-      const maxZ = Math.max(8, ...(pn.zonas_abiertas || [0]), ...(pn.zonas_alarma || [0]), ...(pn.zonas_bypass || [0]))
-      let chips = ''
-      for (let z = 1; z <= Math.min(maxZ, 16); z++) {
-        const cls = al.has(z) ? 'alarma' : ab.has(z) ? 'abierta' : by.has(z) ? 'bypass' : ''
-        const lbl = al.has(z) ? 'Alarma' : ab.has(z) ? 'Abierta' : by.has(z) ? 'Anulada' : 'OK'
-        chips += `<div class="zona-chip ${cls}" onclick="confirmarAnularZona(${z})"><strong>Z${z}</strong><small>${lbl}</small></div>`
+      const nombres = pn.zonas_nombres || {}
+      const nom = z => nombres[String(z)] ? `Zona ${z} — ${nombres[String(z)]}` : `Zona ${z}`
+      const lineas = []
+      for (const z of (pn.zonas_alarma || [])) {
+        lineas.push(`<div style="color:#fca5a5;font-size:12px;padding:3px 0">🔴 <strong>${nom(z)}</strong> <span style="opacity:.8">(Alarma)</span></div>`)
+      }
+      for (const z of (pn.zonas_abiertas || [])) {
+        lineas.push(`<div style="color:#fcd34d;font-size:12px;padding:3px 0">🟡 <strong>${nom(z)}</strong> <span style="opacity:.8">(Abierta)</span></div>`)
+      }
+      for (const z of (pn.zonas_bypass || [])) {
+        lineas.push(`<div style="color:#cbd5e1;font-size:12px;padding:3px 0">⊘ <strong>${nom(z)}</strong> <span style="opacity:.8">(Anulada)</span></div>`)
       }
       zonasHtml = `<div class="mod-card" style="gap:4px">
-        <div class="mod-label">Estado de zonas <span style="font-weight:400;opacity:.65">(toca una para anular)</span></div>
-        <div class="zona-grid">${chips}</div>
+        <div class="mod-label">Estado de zonas</div>
+        ${lineas.length
+          ? lineas.join('')
+          : `<div style="color:#6ee7b7;font-size:12px;padding:2px 0">✅ Todas las zonas cerradas</div>`}
       </div>`
     }
 
