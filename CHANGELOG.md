@@ -1,5 +1,11 @@
 # Changelog — Lima APK
 
+## Build 62 — 2026-12-08
+### Feature: Botón Notificaciones (Promociones, Novedades, Mora + Imágenes) sincronizado con Bunker Dome
+- Nuevo botón **Notificaciones** en la pantalla principal con badge numérico de mensajes sin leer (`#notif-badge`).
+- Panel de lectura accesible (tipografía grande y paleta oficial LIMA) con soporte de **imágenes a ancho completo** (tocables para ampliar), etiquetas por tipo (`Promoción`, `Aviso de pago`, `Novedad`, `Alerta`) y fecha.
+- Conectado en tiempo real a `GET /api/notificaciones` en `limen-ai` y gestionado desde la nueva sección **Notificaciones** en **Bunker Dome** (con subida de imagen hasta 3.5 MB o URL, envío global o por cliente puntual).
+
 ## Build 61 — 2026-12-08
 ### Feature: Ingreso con Google (OAuth navegador externo + Deep Link `lima://auth`) y Actualización OTA
 - **Ingreso con Google:** botón **Continuar con Google** en el login que abre `https://lima.limenseguridad.com/auth-google.html` en el navegador del sistema (`LimaAndroid.openExternal`), verifica el `idToken` de Firebase (`limby-2d1db`) en servidor (`POST /api/auth/google`), y retorna automáticamente a la app vía deep link `lima://auth?token=...` + `GET /api/auth/me`. Si el correo no existe en `usuarios`/`clientes`, registra solicitud pendiente en `solicitudes_acceso_google` (`origen='lima-apk'`).
