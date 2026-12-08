@@ -1,5 +1,10 @@
 # Changelog — Lima APK
 
+## Build 63 — 2026-12-08
+### UI Polish: Campanita compacta de Notificaciones en el header + íconos vectoriales de Bunker Dome (Lucide)
+- Removido el bloque grande de Notificaciones de la grilla principal (vuelve la simetría 2×3 limpia) y movido a una **campanita compacta** (`#btn-notif-hdr`) en la barra superior junto a `⚙️` con globito rojo de mensajes sin leer.
+- Reemplazados todos los íconos/emojis genéricos en la pantalla principal, menú de módulos y panel de **Mi Alarma** por los **íconos vectoriales exactos de Bunker Dome** (Lucide: `bell-ring`, `map-pin`, `eye`, `home`, `history`, `bot`, `shield-alert`, `lock`, `lock-open`, `moon`, `ban`, `pencil`, `zap`, `check`, `alert`).
+
 ## Build 62 — 2026-12-08
 ### Feature: Botón Notificaciones (Promociones, Novedades, Mora + Imágenes) sincronizado con Bunker Dome
 - Nuevo botón **Notificaciones** en la pantalla principal con badge numérico de mensajes sin leer (`#notif-badge`).
