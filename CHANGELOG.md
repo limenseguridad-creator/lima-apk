@@ -1,5 +1,11 @@
 # Changelog — Lima APK
 
+## Build 57 — 2026-12-08
+### Feature: Mapa embebido en Mi GPS (sin WebGL), Ver Cámaras desde Alarma y Sync Zonas Receptor
+- **📍 Mi GPS:** agregado mapa embebido OpenStreetMap (2D sin WebGL) y actualización in-place `🔄` con el spinner de 3 anillos.
+- **🔔 Mi Alarma → 📷 Cámaras:** acceso directo para video-verificación en 1 toque.
+- **Backend:** `limen-ai` ahora lee `gps_imei` como fallback de `gps_id` y sincroniza nombres de zonas bidireccionalmente con `limen.zonas_cliente` (Limen Receptor); JANO `webServer.js` busca clientes GPS por `gps_imei OR gps_id`.
+
 ## Build 56 — 2026-12-08
 ### Feature: Edición de Nombres de Zonas sincronizada con MySQL (Bunker Dome + Limen Receptor)
 - Botón `✏️ Nombres` en la tarjeta de Estado de Zonas para renombrar zonas (Z1–Z8 y soporte hasta Z32) desde LIMA APK.

@@ -999,6 +999,7 @@ async function abrirModuloAlarma(forceLive = false, silent = false) {
           </div>
           ${partHtml}
           ${(pn.firing || pn.sirenActiva) ? `<button class="mod-btn danger" onclick="comandoAlarma('sirena_off')">🔕 Silenciar Sirena</button>` : ''}
+          <button class="mod-btn secondary" style="font-size:12px" onclick="abrirModuloCamara()">📷 Ver Cámaras</button>
         </div>`
       : `<div class="mod-card" style="text-align:center;padding:12px">
           <div style="font-size:11px;color:var(--muted);letter-spacing:1px;text-transform:uppercase">Control remoto no disponible</div>
@@ -1188,38 +1189,61 @@ async function comandoAlarma(accion, extra = {}) {
   }
 }
 
-// ── MI GPS ────────────────────────────────────────
-async function abrirModuloGPS() {
-  _abrirModulo('📍 Mi GPS')
+// ── MI GPS (con mapa embebido OpenStreetMap sin WebGL + actualización sin parpadeo) ──
+async function abrirModuloGPS(silent = false) {
+  const yaMontado = Boolean(document.getElementById('gps-shell'))
+  if (!silent || !yaMontado) {
+    _abrirModulo('📍 Mi GPS')
+  } else {
+    const p = document.getElementById('gps-busy')
+    if (p) p.classList.add('show')
+  }
   try {
     const r = await fetch(API_BASE + '/api/modulo/gps', {
       headers: { Authorization: 'Bearer ' + (getToken() || '') }
     })
     const d = await r.json()
     if (!d.ok) {
-      document.getElementById('modulo-body').innerHTML = `<div class="mod-error">${d.error || 'Sin datos'}</div>`
+      document.getElementById('modulo-body').innerHTML = `<div class="mod-error">${d.error || 'Sin datos GPS'}</div>`
       return
     }
     const v = d.dispositivo
     const online = v.online
-    const mapaUrl = v.lat && v.lng ? `https://maps.google.com/?q=${v.lat},${v.lng}` : null
+    const hasCoords = Boolean(v.lat && v.lng)
+    const lat = Number(v.lat), lng = Number(v.lng), delta = 0.004
+    const osmUrl = hasCoords
+      ? `https://www.openstreetmap.org/export/embed.html?bbox=${lng-delta},${lat-delta},${lng+delta},${lat+delta}&layer=mapnik&marker=${lat},${lng}`
+      : null
+    const mapaUrl = hasCoords ? `https://maps.google.com/?q=${lat},${lng}` : null
     const row = (lbl, val) => val ? `<div class="mod-card-row"><div class="mod-label">${lbl}</div><div style="font-size:13px;color:var(--text)">${val}</div></div>` : ''
     document.getElementById('modulo-body').innerHTML = `
-      <div class="mod-card">
-        <div class="mod-card-row">
-          <div><div class="mod-label">Dispositivo</div><div class="mod-value">${v.nombre || v.patente || '—'}</div></div>
-          <div class="mod-badge ${online ? 'on' : 'off'}">${online ? 'EN LÍNEA' : 'OFFLINE'}</div>
+      <div id="gps-shell">
+        <div class="mod-card">
+          <div class="mod-card-row">
+            <div><div class="mod-label">Dispositivo</div><div class="mod-value">${v.nombre || v.patente || '—'}</div></div>
+            <div style="display:flex;align-items:center;gap:6px">
+              <span id="gps-busy" class="alarma-busy-pill">
+                <span class="lima-rings"><span></span><span></span><span></span></span>
+              </span>
+              <div class="mod-badge ${online ? 'on' : 'off'}">${online ? 'EN LÍNEA' : 'OFFLINE'}</div>
+              <button class="mod-btn secondary" style="width:auto;padding:4px 8px;font-size:11px" onclick="abrirModuloGPS(true)">🔄</button>
+            </div>
+          </div>
+          ${row('Patente', v.patente)}
+          ${row('Vehículo', v.marca_vehiculo)}
+          ${row('Conductor', v.conductor)}
+          ${v.velocidad !== undefined ? `<div class="mod-card-row"><div class="mod-label">Velocidad</div><div class="mod-value ${online ? 'online' : 'offline'}">${v.velocidad} km/h</div></div>` : ''}
+          ${v.ultima_vez ? `<div class="mod-card-row"><div class="mod-label">Última actualización</div><div style="font-size:11px;color:var(--muted)">${new Date(v.ultima_vez).toLocaleString('es-AR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}</div></div>` : ''}
         </div>
-        ${row('Patente', v.patente)}
-        ${row('Vehículo', v.marca_vehiculo)}
-        ${row('Conductor', v.conductor)}
-        ${v.velocidad !== undefined ? `<div class="mod-card-row"><div class="mod-label">Velocidad</div><div class="mod-value ${online ? 'online' : 'offline'}">${v.velocidad} km/h</div></div>` : ''}
-        ${v.ultima_vez ? `<div class="mod-card-row"><div class="mod-label">Última actualización</div><div style="font-size:11px;color:var(--muted)">${new Date(v.ultima_vez).toLocaleString('es-AR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}</div></div>` : ''}
+        ${osmUrl ? `<div class="mod-card" style="padding:0;overflow:hidden">
+          <iframe src="${osmUrl}" style="width:100%;height:200px;border:0;display:block" loading="lazy"></iframe>
+        </div>` : ''}
+        ${mapaUrl ? `<a href="${mapaUrl}" target="_blank" rel="noopener" style="text-decoration:none"><button class="mod-btn secondary">📍 Abrir en Google Maps</button></a>` : ''}
       </div>
-      ${mapaUrl ? `<a href="${mapaUrl}" target="_blank" rel="noopener" style="text-decoration:none"><button class="mod-btn secondary">📍 Ver en Google Maps</button></a>` : ''}
     `
   } catch {
-    document.getElementById('modulo-body').innerHTML = '<div class="mod-error">Error de conexión</div>'
+    if (!silent) document.getElementById('modulo-body').innerHTML = '<div class="mod-error">Error de conexión</div>'
+    else { const p = document.getElementById('gps-busy'); if (p) p.classList.remove('show') }
   }
 }
 
