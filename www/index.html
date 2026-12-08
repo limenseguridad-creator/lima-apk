@@ -80,8 +80,8 @@ body.st-armado    .status-card-main{border-color:rgba(239,68,68,.35);background:
 body.st-desarmado .status-card-main{border-color:rgba(34,197,94,.35);background:rgba(34,197,94,.05)}
 body.st-panico    .status-card-main{border-color:rgba(245,158,11,.4);background:rgba(245,158,11,.07)}
 .sc-left{display:flex;flex-direction:column;gap:3px}
-.sc-label{font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted)}
-.sc-value{font-size:20px;font-weight:800;letter-spacing:1.5px;color:var(--text);transition:color .5s}
+.sc-label{font-size:12px;letter-spacing:1.5px;text-transform:uppercase;color:var(--text2)}
+.sc-value{font-size:24px;font-weight:800;letter-spacing:1.2px;color:var(--text);transition:color .5s}
 body.st-armado    .sc-value{color:var(--red)}
 body.st-desarmado .sc-value{color:var(--green)}
 body.st-panico    .sc-value{color:var(--orange);animation:blink-d .5s infinite alternate}
@@ -101,9 +101,9 @@ body.st-panico    .sc-ico svg{stroke:var(--orange)}
 .tile.locked{opacity:.25;pointer-events:none}
 .tile-ico-wrap{width:34px;height:34px;border-radius:9px;display:flex;align-items:center;justify-content:center;background:var(--bg3);border:1px solid var(--border);flex-shrink:0}
 .tile-ico-wrap svg{width:17px;height:17px;stroke:var(--p);stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round}
-.tile-name{font-size:13px;font-weight:600;color:var(--text);line-height:1.2}
-.tile-sub{font-size:10px;color:var(--muted);margin-top:1px}
-.alarma-status{font-size:9px;font-weight:700;letter-spacing:1px;text-transform:uppercase;padding:2px 7px;border-radius:6px;background:var(--bg3);color:var(--muted);border:1px solid var(--border);transition:all .4s}
+.tile-name{font-size:16px;font-weight:700;color:var(--text);line-height:1.25}
+.tile-sub{font-size:12px;color:var(--text2);margin-top:2px}
+.alarma-status{font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;padding:4px 9px;border-radius:8px;background:var(--bg3);color:var(--muted);border:1px solid var(--border);transition:all .4s}
 .alarma-status.arm{background:rgba(239,68,68,.1);color:#f87171;border-color:rgba(239,68,68,.4)}
 .alarma-status.des{background:rgba(34,197,94,.1);color:#4ade80;border-color:rgba(34,197,94,.4)}
 .alarma-status.pan{background:rgba(245,158,11,.1);color:#fbbf24;border-color:rgba(245,158,11,.4);animation:blink-d .5s infinite alternate}
@@ -161,17 +161,18 @@ body.st-panico    .sc-ico svg{stroke:var(--orange)}
 #btn-mic-in{background:var(--bg2);border:1px solid rgba(129,140,248,.3);color:var(--pL);font-size:13px;padding:0 14px;min-width:90px;font-weight:700}
 #btn-mic-in.recording{background:rgba(239,68,68,.1);border-color:var(--red);color:var(--red);animation:blink-d .6s infinite alternate}
 #btn-chat-toggle{display:none}
-#pin-overlay{position:fixed;inset:0;z-index:500;background:rgba(8,9,14,.96);backdrop-filter:blur(12px);display:none;flex-direction:column;align-items:center;justify-content:center;gap:20px}
+#pin-overlay{position:fixed;inset:0;z-index:950;background:rgba(8,11,20,.98);backdrop-filter:blur(14px);display:none;flex-direction:column;align-items:center;justify-content:center;gap:22px;padding:calc(var(--safe-t) + 20px) 20px calc(var(--safe-b) + 24px)}
 #pin-overlay.show{display:flex}
-#pin-title{font-size:13px;letter-spacing:2px;color:var(--pL);text-transform:uppercase}
-#pin-dots{display:flex;gap:12px}
-.pin-dot{width:13px;height:13px;border-radius:50%;background:var(--bg3);border:2px solid var(--border2);transition:all .2s}
-.pin-dot.filled{background:var(--p);border-color:var(--p);box-shadow:0 0 8px rgba(129,140,248,.5)}
-#pin-pad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:210px}
-.pin-key{background:var(--bg3);border:1px solid var(--border2);color:var(--text);border-radius:12px;padding:15px;font-size:18px;font-weight:700;cursor:pointer;text-align:center;transition:all .2s}
-.pin-key:active{background:rgba(129,140,248,.15);border-color:var(--p)}
-#pin-cancel{font-size:11px;color:var(--muted);background:none;border:none;cursor:pointer;padding:6px 16px;letter-spacing:1px;text-transform:uppercase}
-#pin-err{font-size:12px;color:var(--red);min-height:16px;letter-spacing:1px}
+#pin-title{font-size:20px;font-weight:800;letter-spacing:1.5px;color:var(--pL);text-transform:uppercase;text-align:center}
+#pin-dots{display:flex;gap:18px;margin:4px 0}
+.pin-dot{width:22px;height:22px;border-radius:50%;background:var(--bg3);border:2px solid var(--border2);transition:all .18s}
+.pin-dot.filled{background:var(--p);border-color:var(--pL);box-shadow:0 0 14px rgba(129,140,248,.65);transform:scale(1.1)}
+#pin-pad{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;width:min(92vw,360px)}
+.pin-key{background:var(--bg2);border:1.5px solid var(--border2);color:var(--text);border-radius:16px;min-height:76px;padding:14px 0;font-size:32px;font-weight:800;cursor:pointer;text-align:center;transition:transform .1s,background .15s,border-color .15s;touch-action:manipulation;user-select:none}
+.pin-key:active{background:var(--c-dim);border-color:var(--p);transform:scale(.94)}
+#pin-cancel{font-size:16px;font-weight:700;color:var(--text2);background:var(--bg2);border:1px solid var(--border2);border-radius:12px;cursor:pointer;padding:14px 32px;letter-spacing:1.5px;text-transform:uppercase;margin-top:6px;touch-action:manipulation}
+#pin-cancel:active{background:var(--bg3);transform:scale(.96)}
+#pin-err{font-size:15px;font-weight:600;color:var(--red);min-height:20px;letter-spacing:.5px;text-align:center}
 #mod-panel{position:fixed;inset:0;z-index:800;background:rgba(8,9,14,.97);backdrop-filter:blur(12px);display:none;flex-direction:column;padding:calc(var(--safe-t) + 24px) 24px 24px;gap:14px;overflow-y:auto}
 #mod-panel.show{display:flex}
 .mod-list{display:flex;flex-direction:column;gap:10px}
@@ -187,28 +188,30 @@ body.st-panico    .sc-ico svg{stroke:var(--orange)}
 #modulo-panel{position:fixed;inset:0;z-index:600;background:rgba(8,9,14,.96);backdrop-filter:blur(16px);display:none;flex-direction:column;overflow:hidden}
 #modulo-panel.show{display:flex}
 #modulo-header{flex-shrink:0;display:flex;align-items:center;justify-content:space-between;padding:calc(var(--safe-t) + 16px) 20px 14px;border-bottom:1px solid var(--border);background:var(--bg2)}
-#modulo-titulo{font-size:13px;font-weight:700;color:var(--pL);letter-spacing:2px;text-transform:uppercase}
-#modulo-header button{background:none;border:1px solid var(--border);color:var(--muted);border-radius:8px;width:32px;height:32px;cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center}
-#modulo-body{flex:1;overflow-y:auto;padding:16px 20px;display:flex;flex-direction:column;gap:12px}
-.mod-card{background:var(--bg2);border:1px solid var(--border);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:8px}
+#modulo-titulo{font-size:17px;font-weight:800;color:var(--pL);letter-spacing:1.5px;text-transform:uppercase}
+#modulo-header button{background:var(--bg3);border:1px solid var(--border2);color:var(--text);border-radius:10px;width:40px;height:40px;cursor:pointer;font-size:20px;display:flex;align-items:center;justify-content:center}
+#modulo-body{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:14px}
+.mod-card{background:var(--bg2);border:1px solid var(--border2);border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:10px}
 .mod-card-row{display:flex;align-items:center;justify-content:space-between;gap:10px}
-.mod-estado-badge{padding:5px 14px;border-radius:20px;font-size:11px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase}
-.mod-estado-badge.armado{background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.35);color:var(--red)}
-.mod-estado-badge.desarmado{background:rgba(34,197,94,.1);border:1px solid rgba(34,197,94,.35);color:var(--green)}
-.mod-estado-badge.desconocido{background:var(--bg3);border:1px solid var(--border);color:var(--muted)}
-.mod-estado-badge.alarma{background:rgba(245,158,11,.1);border:1px solid rgba(245,158,11,.35);color:var(--orange)}
-.mod-evento-row{display:flex;align-items:flex-start;gap:10px;padding:8px 0;border-bottom:1px solid rgba(129,140,248,.07);font-size:12px}
+.mod-estado-badge{padding:8px 18px;border-radius:20px;font-size:17px;font-weight:800;letter-spacing:1px;text-transform:uppercase}
+.mod-estado-badge.armado{background:var(--red-dim);border:1.5px solid rgba(239,68,68,.45);color:var(--red-glow)}
+.mod-estado-badge.desarmado{background:var(--green-dim);border:1.5px solid rgba(34,197,94,.45);color:var(--green-glow)}
+.mod-estado-badge.desconocido{background:var(--bg3);border:1px solid var(--border2);color:var(--text2)}
+.mod-estado-badge.alarma{background:var(--amber-dim);border:1.5px solid rgba(245,158,11,.55);color:var(--amber-glow)}
+.mod-evento-row{display:flex;align-items:flex-start;gap:12px;padding:10px 0;border-bottom:1px solid var(--border);font-size:15px}
 .mod-evento-row:last-child{border-bottom:none}
-.mod-evento-fecha{color:var(--muted);flex-shrink:0;font-size:10px;margin-top:1px}
-.mod-evento-desc{color:var(--text);flex:1;line-height:1.4}
-.mod-label{font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--muted)}
-.mod-value{font-size:15px;font-weight:700;color:var(--text)}
-.mod-value.online{color:var(--green)}
+.mod-evento-fecha{color:var(--text2);flex-shrink:0;font-size:13px;margin-top:2px;font-variant-numeric:tabular-nums}
+.mod-evento-desc{color:var(--text);flex:1;line-height:1.4;font-weight:500}
+.mod-label{font-size:13px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--text2)}
+.mod-value{font-size:18px;font-weight:800;color:var(--text)}
+.mod-value.online{color:var(--green-glow)}
 .mod-value.offline{color:var(--muted)}
-.mod-btn{background:var(--p);color:#fff;border:none;border-radius:10px;padding:12px;cursor:pointer;font-size:13px;font-weight:700;letter-spacing:1px;width:100%;transition:opacity .2s}
-.mod-btn:active{opacity:.8}
-.mod-btn.danger{background:var(--red)}
-.mod-btn.secondary{background:rgba(129,140,248,.1);border:1px solid var(--border2);color:var(--pL)}
+.mod-btn{background:var(--pD);border:1.5px solid var(--p);color:var(--text);border-radius:14px;padding:16px 14px;min-height:58px;cursor:pointer;font-size:17px;font-weight:800;letter-spacing:.6px;width:100%;transition:transform .12s,opacity .2s,background .2s;touch-action:manipulation;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.mod-btn:active{transform:scale(.96);opacity:.9}
+.mod-btn.danger{background:var(--red-dark);border-color:var(--red);color:#fff}
+.mod-btn.success{background:var(--green-dark);border-color:var(--green);color:#fff}
+.mod-btn.secondary{background:var(--bg3);border:1.5px solid var(--border2);color:var(--pL)}
+.mod-btn.compact{min-height:42px;padding:8px 14px;font-size:14px;width:auto}
 .mod-spinner{text-align:center;padding:40px;color:var(--muted);font-size:13px;letter-spacing:1px}
 .mod-error{text-align:center;padding:30px;color:var(--red);font-size:13px}
 .ha-device{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid rgba(129,140,248,.07)}
@@ -250,22 +253,21 @@ body.st-panico    .sc-ico svg{stroke:var(--orange)}
 #lima-label,#bg-rings{display:none}
 #lima-orb-wrap{display:none}
 .side-col,.sbtn{display:none}
-/* Indicador compacto de 3 semicirculos concentricos (distintos tamaños, sentidos y velocidades) */
-.lima-rings{position:relative;width:24px;height:24px;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}
-.lima-rings span{position:absolute;border-radius:50%;border:2px solid transparent;box-sizing:border-box}
-.lima-rings span:nth-child(1){width:24px;height:24px;border-top-color:#38bdf8;border-right-color:#38bdf8;animation:limaSpinCW 1.15s linear infinite}
-.lima-rings span:nth-child(2){width:16px;height:16px;border-bottom-color:#a78bfa;border-left-color:#a78bfa;animation:limaSpinCCW 0.85s linear infinite}
-.lima-rings span:nth-child(3){width:8px;height:8px;border-top-color:#34d399;animation:limaSpinCW 0.55s linear infinite}
+/* Indicador compacto de 3 semicirculos concentricos con paleta oficial LIMA */
+.lima-rings{position:relative;width:26px;height:26px;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}
+.lima-rings span{position:absolute;border-radius:50%;border:2.5px solid transparent;box-sizing:border-box}
+.lima-rings span:nth-child(1){width:26px;height:26px;border-top-color:var(--pL);border-right-color:var(--pL);animation:limaSpinCW 1.15s linear infinite}
+.lima-rings span:nth-child(2){width:17px;height:17px;border-bottom-color:var(--p);border-left-color:var(--p);animation:limaSpinCCW 0.85s linear infinite}
+.lima-rings span:nth-child(3){width:9px;height:9px;border-top-color:var(--cyan);animation:limaSpinCW 0.55s linear infinite}
 @keyframes limaSpinCW{to{transform:rotate(360deg)}}
 @keyframes limaSpinCCW{to{transform:rotate(-360deg)}}
-.alarma-busy-pill{display:none;align-items:center;gap:8px;font-size:11px;color:#93c5fd;background:rgba(56,189,248,0.1);border:1px solid rgba(56,189,248,0.25);padding:4px 10px;border-radius:999px}
+.alarma-busy-pill{display:none;align-items:center;gap:8px;font-size:13px;font-weight:700;color:var(--pL);background:var(--c-dim);border:1px solid var(--border2);padding:5px 12px;border-radius:999px}
 .alarma-busy-pill.show{display:inline-flex}
-.zona-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:6px}
-.zona-chip{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:6px 4px;border-radius:8px;font-size:11px;border:1px solid rgba(255,255,255,0.08);background:rgba(16,185,129,0.1);color:#6ee7b7;cursor:pointer}
-.zona-chip.abierta{background:rgba(245,158,11,0.18);border-color:rgba(245,158,11,0.45);color:#fcd34d}
-.zona-chip.alarma{background:rgba(239,68,68,0.25);border-color:rgba(239,68,68,0.6);color:#fca5a5}
-.zona-chip.bypass{background:rgba(148,163,184,0.15);border-color:rgba(148,163,184,0.35);color:#cbd5e1;text-decoration:line-through}
-.zona-chip small{font-size:9px;opacity:0.8;margin-top:2px}
+.zona-line{font-size:16px;padding:6px 0;line-height:1.35;display:flex;align-items:center;gap:8px}
+.zona-line.ok{color:var(--green-glow)}
+.zona-line.abierta{color:var(--amber-glow)}
+.zona-line.alarma{color:var(--red-glow)}
+.zona-line.bypass{color:var(--text2);text-decoration:line-through}
 </style>
 <script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/hls.js@latest/dist/hls.min.js"></script>
@@ -768,6 +770,12 @@ function beepOk()    { beep(660,.07);setTimeout(()=>beep(880,.09),100) }
 function beepErr()   { beep(220,.25,.3) }
 function beepAlarm() { beep(880,.1);setTimeout(()=>beep(880,.1),150);setTimeout(()=>beep(1100,.2),300) }
 function beepPanic() { for(let i=0;i<5;i++) setTimeout(()=>beep(1200,.1,.4),i*120) }
+function _vib(p)     { try { if (navigator.vibrate) navigator.vibrate(p) } catch {} }
+function sfxTap()    { beep(520,.035,.14); _vib(15) }
+function sfxArm()    { beep(520,.08,.22); setTimeout(()=>beep(780,.13,.24),95); _vib([40,50,80]) }
+function sfxDisarm() { beep(880,.07,.2); setTimeout(()=>beep(660,.07,.2),85); setTimeout(()=>beep(520,.12,.22),170); _vib([30,40,30]) }
+function sfxPgm()    { beep(740,.08,.2); _vib(35) }
+function sfxErr()    { beep(230,.14,.28); setTimeout(()=>beep(170,.22,.28),150); _vib([110,60,110]) }
 
 // ════════════════════════════════════════════════════
 //  RESPUESTA IA
@@ -962,50 +970,50 @@ async function abrirModuloAlarma(forceLive = false, silent = false) {
       </div>`
     }).join('')
 
-    const metaPanel = `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px;font-size:11px;color:var(--muted)">
+    const metaPanel = `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px;font-size:14px;color:var(--text2)">
       <span>${panelOnline ? '🟢 ' + (pn.modelo || 'Panel Intelbras') + (pn.firmware ? ' v' + pn.firmware : '') : (br.online ? '🟢 LIMA Bridge en línea' : '⚪ Vista receptora (sin enlace vivo)')}</span>
-      <div style="display:flex;align-items:center;gap:6px">
+      <div style="display:flex;align-items:center;gap:8px">
         <span id="alarma-busy" class="alarma-busy-pill">
           <span class="lima-rings"><span></span><span></span><span></span></span>
           <span id="alarma-busy-txt">Enviando...</span>
         </span>
-        <button class="mod-btn secondary" style="width:auto;padding:4px 10px;font-size:11px" onclick="abrirModuloAlarma(true, true)">🔄</button>
+        <button class="mod-btn secondary compact" onclick="sfxTap();abrirModuloAlarma(true, true)" aria-label="Actualizar">🔄</button>
       </div>
     </div>`
 
     // Particiones A/B si el panel esta particionado
     let partHtml = ''
     if (panelOnline && pn.particionado) {
-      partHtml = `<div style="display:flex;gap:8px;margin-top:6px">
-        <button class="mod-btn secondary" style="flex:1;font-size:12px" onclick="comandoAlarma('${pn.particionA ? 'desarmar' : 'armar'}', { particion: 'A' })">
+      partHtml = `<div style="display:flex;gap:10px;margin-top:4px">
+        <button class="mod-btn secondary" style="flex:1;font-size:15px" onclick="comandoAlarma('${pn.particionA ? 'desarmar' : 'armar'}', { particion: 'A' })">
           ${pn.particionA ? '🔓 Part. A' : '🔒 Part. A'}
         </button>
-        <button class="mod-btn secondary" style="flex:1;font-size:12px" onclick="comandoAlarma('${pn.particionB ? 'desarmar' : 'armar'}', { particion: 'B' })">
+        <button class="mod-btn secondary" style="flex:1;font-size:15px" onclick="comandoAlarma('${pn.particionB ? 'desarmar' : 'armar'}', { particion: 'B' })">
           ${pn.particionB ? '🔓 Part. B' : '🔒 Part. B'}
         </button>
       </div>`
     }
 
     const controlHtml = puedeControlar
-      ? `<div class="mod-card" style="gap:8px">
-          <div class="mod-label" style="margin-bottom:2px">Control del panel</div>
-          <div style="display:flex;gap:8px">
+      ? `<div class="mod-card" style="gap:10px">
+          <div class="mod-label">Control del panel</div>
+          <div style="display:flex;gap:10px">
             <button class="mod-btn danger" style="flex:1" onclick="comandoAlarma('armar')">🔒 Armar</button>
-            <button class="mod-btn" style="flex:1;background:linear-gradient(135deg,#065f46,#10b981)" onclick="comandoAlarma('desarmar')">🔓 Desarmar</button>
+            <button class="mod-btn success" style="flex:1" onclick="comandoAlarma('desarmar')">🔓 Desarmar</button>
           </div>
-          <div style="display:flex;gap:8px">
-            <button class="mod-btn secondary" style="flex:1;font-size:12px" onclick="comandoAlarma('parcial')">🌙 Noche (Parcial)</button>
-            <button class="mod-btn secondary" style="flex:1;font-size:12px" onclick="pedirAnularZona()">⊘ Anular Zona</button>
+          <div style="display:flex;gap:10px">
+            <button class="mod-btn secondary" style="flex:1;font-size:15px" onclick="comandoAlarma('parcial')">🌙 Noche</button>
+            <button class="mod-btn secondary" style="flex:1;font-size:15px" onclick="sfxTap();pedirAnularZona()">⊘ Anular Zona</button>
           </div>
           ${partHtml}
           ${(pn.firing || pn.sirenActiva) ? `<button class="mod-btn danger" onclick="comandoAlarma('sirena_off')">🔕 Silenciar Sirena</button>` : ''}
         </div>`
-      : `<div class="mod-card" style="text-align:center;padding:12px">
-          <div style="font-size:11px;color:var(--muted);letter-spacing:1px;text-transform:uppercase">Control remoto no disponible</div>
-          <div style="font-size:10px;color:var(--muted);margin-top:4px">El panel no mantiene enlace en vivo en este momento</div>
+      : `<div class="mod-card" style="text-align:center;padding:16px">
+          <div style="font-size:15px;font-weight:700;color:var(--text2);letter-spacing:1px;text-transform:uppercase">Control remoto no disponible</div>
+          <div style="font-size:13px;color:var(--muted);margin-top:6px">El panel no mantiene enlace en vivo en este momento</div>
         </div>`
 
-    // Estado de zonas DEBAJO de los botones — estilo Guardian (texto limpio solo con zonas abiertas/alarma/anuladas + nombre)
+    // Estado de zonas DEBAJO de los botones — estilo Guardian (texto grande limpio con paleta LIMA)
     let zonasHtml = ''
     if (panelOnline) {
       window._ultimaZonasNombres = pn.zonas_nombres || {}
@@ -1013,25 +1021,25 @@ async function abrirModuloAlarma(forceLive = false, silent = false) {
       const nom = z => nombres[String(z)] ? `Zona ${z} — ${nombres[String(z)]}` : `Zona ${z}`
       const lineas = []
       for (const z of (pn.zonas_alarma || [])) {
-        lineas.push(`<div style="color:#fca5a5;font-size:12px;padding:3px 0">🔴 <strong>${nom(z)}</strong> <span style="opacity:.8">(Alarma)</span></div>`)
+        lineas.push(`<div class="zona-line alarma">🔴 <strong>${nom(z)}</strong> <span style="opacity:.85">(Alarma)</span></div>`)
       }
       for (const z of (pn.zonas_abiertas || [])) {
-        lineas.push(`<div style="color:#fcd34d;font-size:12px;padding:3px 0">🟡 <strong>${nom(z)}</strong> <span style="opacity:.8">(Abierta)</span></div>`)
+        lineas.push(`<div class="zona-line abierta">🟡 <strong>${nom(z)}</strong> <span style="opacity:.85">(Abierta)</span></div>`)
       }
       for (const z of (pn.zonas_bypass || [])) {
-        lineas.push(`<div style="color:#cbd5e1;font-size:12px;padding:3px 0">⊘ <strong>${nom(z)}</strong> <span style="opacity:.8">(Anulada)</span></div>`)
+        lineas.push(`<div class="zona-line bypass">⊘ <strong>${nom(z)}</strong> <span style="opacity:.85">(Anulada)</span></div>`)
       }
-      zonasHtml = `<div class="mod-card" style="gap:4px">
-        <div style="display:flex;justify-content:space-between;align-items:center">
+      zonasHtml = `<div class="mod-card" style="gap:6px">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
           <div class="mod-label" style="margin:0">Estado de zonas</div>
-          <button class="mod-btn secondary" style="width:auto;padding:3px 8px;font-size:10px" onclick="abrirEditorZonas()">✏️ Nombres</button>
+          <button class="mod-btn secondary compact" onclick="sfxTap();abrirEditorZonas()">✏️ Nombres</button>
         </div>
         <div id="zonas-estado-box">
           ${lineas.length
             ? lineas.join('')
-            : `<div style="color:#6ee7b7;font-size:12px;padding:2px 0">✅ Todas las zonas cerradas</div>`}
+            : `<div class="zona-line ok">✅ Todas las zonas cerradas</div>`}
         </div>
-        <div id="zonas-editor-box" style="display:none;margin-top:6px"></div>
+        <div id="zonas-editor-box" style="display:none;margin-top:8px"></div>
       </div>`
     }
 
@@ -1040,14 +1048,14 @@ async function abrirModuloAlarma(forceLive = false, silent = false) {
     if (panelOnline && pn.pgms) {
       const p1 = Boolean(pn.pgms.pgm1)
       const p2 = Boolean(pn.pgms.pgm2)
-      pgmHtml = `<div class="mod-card" style="gap:8px">
+      pgmHtml = `<div class="mod-card" style="gap:10px">
         <div class="mod-label">Salidas Auxiliares (PGM)</div>
-        <div style="display:flex;gap:8px">
-          <button class="mod-btn ${p1 ? '' : 'secondary'}" style="flex:1;font-size:12px;${p1 ? 'background:linear-gradient(135deg,#065f46,#10b981)' : ''}"
+        <div style="display:flex;gap:10px">
+          <button class="mod-btn ${p1 ? 'success' : 'secondary'}" style="flex:1;font-size:15px"
                   onclick="comandoAlarma('pgm', { numero: 1, estado: '${p1 ? 'off' : 'on'}' })">
             ⚡ PGM 1: ${p1 ? 'ON' : 'OFF'}
           </button>
-          <button class="mod-btn ${p2 ? '' : 'secondary'}" style="flex:1;font-size:12px;${p2 ? 'background:linear-gradient(135deg,#065f46,#10b981)' : ''}"
+          <button class="mod-btn ${p2 ? 'success' : 'secondary'}" style="flex:1;font-size:15px"
                   onclick="comandoAlarma('pgm', { numero: 2, estado: '${p2 ? 'off' : 'on'}' })">
             ⚡ PGM 2: ${p2 ? 'ON' : 'OFF'}
           </button>
@@ -1151,11 +1159,14 @@ async function guardarNombresZonas() {
 }
 
 async function comandoAlarma(accion, extra = {}) {
+  sfxTap()
   const payload = { accion, ...extra }
+  // Al desarmar, abrir el gran teclado numerico a pantalla completa (pensado para personas mayores)
   if (accion === 'desarmar' && !payload.pin) {
-    const pinIngresado = prompt('Ingresa tu PIN de usuario (4 dígitos) para desarmar:')
-    if (pinIngresado === null) return
-    if (pinIngresado.trim()) payload.pin = pinIngresado.trim()
+    mostrarPin('Ingresá tu PIN para desarmar', (pinIngresado) => {
+      comandoAlarma('desarmar', { ...extra, pin: pinIngresado })
+    })
+    return
   }
 
   const labelBusy = {
@@ -1176,14 +1187,21 @@ async function comandoAlarma(accion, extra = {}) {
     })
     const d = await r.json()
     if (!d.ok) {
+      sfxErr()
+      toast(d.error || 'Error al enviar comando', 'err')
       alert(d.error || 'Error al enviar comando')
-      _setAlarmaBusy(false)
+      abrirModuloAlarma(true, true)
       return
     }
-    // Refrescar in-place sin borrar botones ni mostrar pantalla en blanco
-    setTimeout(() => abrirModuloAlarma(true, true), 600)
+    if (accion === 'armar' || accion === 'parcial') sfxArm()
+    else if (accion === 'desarmar') sfxDisarm()
+    else if (accion === 'pgm') sfxPgm()
+    else beepOk()
+    toast(d.accion || 'Comando ejecutado', 'ok')
+    setTimeout(() => abrirModuloAlarma(true, true), 500)
   } catch {
-    alert('Error de conexión')
+    sfxErr()
+    toast('Error de conexión', 'err')
     _setAlarmaBusy(false)
   }
 }
@@ -2117,24 +2135,40 @@ function reintentarMic(btn) {
 //  PIN
 // ════════════════════════════════════════════════════
 let pinVal = ''
-function mostrarPin() {
+let _pinCallback = null
+function mostrarPin(titulo, onComplete) {
   pinVal = ''; actualizarPinDots()
+  _pinCallback = typeof onComplete === 'function' ? onComplete : null
+  const tEl = document.getElementById('pin-title')
+  if (tEl) tEl.textContent = titulo || 'PIN de seguridad'
   document.getElementById('pin-err').textContent = ''
   document.getElementById('pin-overlay').classList.add('show')
 }
-function cerrarPin() { document.getElementById('pin-overlay').classList.remove('show') }
+function cerrarPin() {
+  sfxTap()
+  _pinCallback = null
+  pinVal = ''
+  document.getElementById('pin-overlay').classList.remove('show')
+}
 function actualizarPinDots() {
   for(let i=0;i<4;i++)
     document.getElementById('pd'+i).className = 'pin-dot'+(i<pinVal.length?' filled':'')
 }
 function pinKey(k) {
+  sfxTap()
   if(k==='del') { pinVal=pinVal.slice(0,-1); actualizarPinDots(); return }
-  if(k==='ok') { enviarPin(); return }
+  if(k==='ok') { if(pinVal.length===4) enviarPin(); else { sfxErr(); document.getElementById('pin-err').textContent='Ingresá 4 dígitos' } return }
   if(pinVal.length < 4) { pinVal+=k; actualizarPinDots() }
-  if(pinVal.length === 4) setTimeout(enviarPin, 180)
+  if(pinVal.length === 4) setTimeout(enviarPin, 160)
 }
 async function enviarPin() {
-  cerrarPin(); inp.value = pinVal; pinVal = ''; await enviar()
+  const code = pinVal
+  const cb = _pinCallback
+  _pinCallback = null
+  pinVal = ''
+  document.getElementById('pin-overlay').classList.remove('show')
+  if (cb) { cb(code); return }
+  inp.value = code; await enviar()
 }
 
 // ════════════════════════════════════════════════════

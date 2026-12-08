@@ -1,5 +1,12 @@
 # Changelog — Lima APK
 
+## Build 59 — 2026-12-08
+### UX Accesible (Personas Mayores), Paleta Oficial LIMA, Teclado PIN Pantalla Completa y Sonidos/Vibración
+- **Paleta 100% oficial LIMA (`:root`):** eliminados colores genéricos; botones, spinner de 3 anillos y estados de zonas usan estrictamente `--bg2`, `--bg3`, `--p`, `--pL`, `--green`, `--red`, `--amber`, `--cyan`.
+- **Tipografía y botones grandes:** pensados para lectura sin esfuerzo en personas mayores (`17–24px` en títulos/estados/botones, `min-height: 58px` en botones de acción, `16px` en zonas).
+- **Gran teclado numérico a pantalla completa (`#pin-overlay`):** al tocar **🔓 Desarmar** abre teclado táctil gigante (`32px`, teclas `76px` de alto) en lugar del popup nativo de Android.
+- **Sonidos y vibración háptica:** feedback sonoro + vibración diferenciada al pulsar (`sfxTap`), armar (`sfxArm`), desarmar (`sfxDisarm`), PGM (`sfxPgm`) y error (`sfxErr`) + refresco automático de zonas ante error.
+
 ## Build 58 — 2026-12-08
 ### Fix: Separación limpia de bloques Mi Alarma y Mis Cámaras (vinculado directo a LimenEyes)
 - Removido el botón de cámaras de dentro de **Mi Alarma** para mantener cada módulo independiente.
