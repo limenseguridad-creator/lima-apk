@@ -81,14 +81,7 @@ jobs:
           # Manifest: registrar los 2 widgets separados
           MANIFEST=android/app/src/main/AndroidManifest.xml
           # Deep link lima://auth para retorno desde Google Sign-In
-          python3 -c '
-p = "android/app/src/main/AndroidManifest.xml"
-t = open(p).read()
-if "android:scheme=\"lima\"" not in t:
-    flt = "            <intent-filter>\n                <action android:name=\"android.intent.action.VIEW\" />\n                <category android:name=\"android.intent.category.DEFAULT\" />\n                <category android:name=\"android.intent.category.BROWSABLE\" />\n                <data android:scheme=\"lima\" android:host=\"auth\" />\n            </intent-filter>\n        </activity>"
-    t = t.replace("</activity>", flt, 1)
-    open(p, "w").write(t)
-' 
+          sed -i '0,/<\/activity>/s|<\/activity>|    <intent-filter><action android:name="android.intent.action.VIEW"/><category android:name="android.intent.category.DEFAULT"/><category android:name="android.intent.category.BROWSABLE"/><data android:scheme="lima" android:host="auth"/></intent-filter>\n    </activity>|' $MANIFEST
           sed -i 's|</application>|    <receiver android:name=".LimaWidgetAyuda" android:exported="true">\n      <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter>\n      <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_ayuda_info"/>\n    </receiver>\n    <receiver android:name=".LimaWidgetEscuchar" android:exported="true">\n      <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter>\n      <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_escuchar_info"/>\n    </receiver>\n    <activity android:name=".LimaVoiceActivity" android:exported="false" android:theme="@android:style/Theme.Translucent.NoTitleBar" android:launchMode="singleTop"/>\n  </application>|' $MANIFEST
 
       - name: Customize splash screen (black background)
