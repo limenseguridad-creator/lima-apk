@@ -999,7 +999,6 @@ async function abrirModuloAlarma(forceLive = false, silent = false) {
           </div>
           ${partHtml}
           ${(pn.firing || pn.sirenActiva) ? `<button class="mod-btn danger" onclick="comandoAlarma('sirena_off')">🔕 Silenciar Sirena</button>` : ''}
-          <button class="mod-btn secondary" style="font-size:12px" onclick="abrirModuloCamara()">📷 Ver Cámaras</button>
         </div>`
       : `<div class="mod-card" style="text-align:center;padding:12px">
           <div style="font-size:11px;color:var(--muted);letter-spacing:1px;text-transform:uppercase">Control remoto no disponible</div>

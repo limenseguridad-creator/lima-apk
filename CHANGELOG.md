@@ -1,5 +1,10 @@
 # Changelog — Lima APK
 
+## Build 58 — 2026-12-08
+### Fix: Separación limpia de bloques Mi Alarma y Mis Cámaras (vinculado directo a LimenEyes)
+- Removido el botón de cámaras de dentro de **Mi Alarma** para mantener cada módulo independiente.
+- `GET /api/camaras` en `limen-ai` ahora consulta directo la misma tabla `camaras` de **LimenEyes** (incluyendo cámaras compartidas aceptadas en `dispositivos_compartidos`).
+
 ## Build 57 — 2026-12-08
 ### Feature: Mapa embebido en Mi GPS (sin WebGL), Ver Cámaras desde Alarma y Sync Zonas Receptor
 - **📍 Mi GPS:** agregado mapa embebido OpenStreetMap (2D sin WebGL) y actualización in-place `🔄` con el spinner de 3 anillos.
