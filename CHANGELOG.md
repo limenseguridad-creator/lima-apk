@@ -1,5 +1,10 @@
 # Changelog — Lima APK
 
+## Build 61 — 2026-12-08
+### Feature: Ingreso con Google (OAuth navegador externo + Deep Link `lima://auth`) y Actualización OTA
+- **Ingreso con Google:** botón **Continuar con Google** en el login que abre `https://lima.limenseguridad.com/auth-google.html` en el navegador del sistema (`LimaAndroid.openExternal`), verifica el `idToken` de Firebase (`limby-2d1db`) en servidor (`POST /api/auth/google`), y retorna automáticamente a la app vía deep link `lima://auth?token=...` + `GET /api/auth/me`. Si el correo no existe en `usuarios`/`clientes`, registra solicitud pendiente en `solicitudes_acceso_google` (`origen='lima-apk'`).
+- **Actualización OTA:** verificación automática al abrir la app (y botón manual en ajustes) contra `GET /api/apk/latest` (GitHub Releases cacheado 5 min). Si hay una versión más nueva que `__BUILD_NUMBER__`, muestra banner con botón **Actualizar** que descarga el APK en 1 toque.
+
 ## Build 60 — 2026-12-08
 ### Polish: Teclado PIN instantáneo (`onpointerdown`, 0ms) y sonidos piezo agudos estilo teclado Intelbras
 - Teclas del teclado PIN cambiadas de `onclick` a `onpointerdown` con respuesta visual `.hit` inmediata y `AudioContext` persistente (elimina el retardo táctil de Android WebView).

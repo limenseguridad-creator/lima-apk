@@ -46,9 +46,21 @@ html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--text);fon
 .lf label{font-size:11px;color:var(--muted);letter-spacing:1px;text-transform:uppercase}
 .lf input{background:var(--bg3);border:1px solid var(--border2);color:var(--text);padding:12px 16px;border-radius:10px;font-size:14px;outline:none;transition:border-color .2s}
 .lf input:focus{border-color:var(--p)}
-.btn-login{background:var(--p);color:#fff;border:none;padding:13px;border-radius:10px;cursor:pointer;font-size:14px;font-weight:700;letter-spacing:2px;text-transform:uppercase;transition:opacity .2s}
+.btn-login{background:var(--p);color:#fff;border:none;padding:15px;border-radius:12px;cursor:pointer;font-size:15px;font-weight:700;letter-spacing:2px;text-transform:uppercase;transition:opacity .2s;min-height:52px}
 .btn-login:disabled{opacity:.5}
-#login-err{font-size:12px;color:var(--red);text-align:center;min-height:16px}
+.login-sep{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:11px;letter-spacing:2px;text-transform:uppercase;margin:2px 0}
+.login-sep::before,.login-sep::after{content:'';flex:1;height:1px;background:var(--border2)}
+.btn-google{display:flex;align-items:center;justify-content:center;gap:12px;background:var(--bg2);color:var(--text);border:1.5px solid var(--border2);padding:13px 16px;border-radius:12px;cursor:pointer;font-size:15px;font-weight:700;min-height:52px;transition:background .15s,border-color .15s}
+.btn-google:active{background:var(--bg3);border-color:var(--p)}
+.ota-banner{display:none;align-items:center;gap:12px;background:var(--bg2);border:1.5px solid var(--p);border-radius:14px;padding:14px 16px;box-shadow:0 6px 20px rgba(129,140,248,.16)}
+.ota-banner.show{display:flex}
+.ota-info{flex:1;min-width:0}
+.ota-title{font-size:15px;font-weight:800;color:var(--pL);line-height:1.25}
+.ota-sub{font-size:12px;color:var(--text2);margin-top:2px}
+.ota-btn{background:var(--p);color:#fff;border:none;border-radius:10px;padding:10px 14px;font-size:13px;font-weight:800;letter-spacing:.8px;text-transform:uppercase;cursor:pointer;flex-shrink:0}
+.ota-btn:active{background:var(--pD)}
+.ota-close{background:none;border:1px solid var(--border2);color:var(--muted);border-radius:8px;width:32px;height:32px;font-size:16px;cursor:pointer;flex-shrink:0}
+#login-err{font-size:13px;color:var(--red);text-align:center;min-height:18px}
 #header{position:fixed;top:0;left:0;right:0;z-index:20;padding:calc(var(--safe-t) + 10px) 16px 10px;display:flex;align-items:center;gap:10px;background:var(--bg);border-bottom:1px solid var(--border)}
 #hdr-name{font-size:17px;font-weight:800;letter-spacing:4px;color:var(--pL)}
 #hdr-sub{font-size:8px;letter-spacing:2px;color:var(--muted);text-transform:uppercase}
@@ -283,6 +295,16 @@ body.st-panico    .sc-ico svg{stroke:var(--orange)}
     <div class="lf"><label>Email</label><input type="email" id="l-email" placeholder="tu@email.com" autocomplete="email"/></div>
     <div class="lf"><label>Contrase&ntilde;a</label><input type="password" id="l-pass" placeholder="&bull;&bull;&bull;&bull;&bull;&bull;&bull;&bull;"/></div>
     <button class="btn-login" id="btn-login" onclick="hacerLogin()">INGRESAR</button>
+    <div class="login-sep">o</div>
+    <button class="btn-google" id="btn-google" type="button" onclick="iniciarLoginGoogle()">
+      <svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true">
+        <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
+        <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
+        <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
+        <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
+      </svg>
+      <span>Continuar con Google</span>
+    </button>
     <div id="login-err"></div>
   </div>
 </div>
@@ -319,6 +341,14 @@ body.st-panico    .sc-ico svg{stroke:var(--orange)}
 
 <!-- MAIN -->
 <div id="main-wrap">
+  <div id="ota-banner" class="ota-banner">
+    <div class="ota-info">
+      <div class="ota-title" id="ota-title">Nueva versi&oacute;n disponible</div>
+      <div class="ota-sub" id="ota-sub">Toc&aacute; para descargar e instalar</div>
+    </div>
+    <button class="ota-btn" id="ota-btn" onclick="descargarActualizacionOTA()">Actualizar</button>
+    <button class="ota-close" onclick="document.getElementById('ota-banner').classList.remove('show')">&times;</button>
+  </div>
   <div class="status-card-main">
     <div class="sc-left">
       <div class="sc-label">Estado del sistema</div>
@@ -405,6 +435,7 @@ body.st-panico    .sc-ico svg{stroke:var(--orange)}
   <div style="font-size:11px;letter-spacing:3px;color:var(--muted);text-transform:uppercase">M&oacute;dulos habilitados</div>
   <div style="font-size:17px;font-weight:700;color:var(--pL)" id="mod-cliente">&mdash;</div>
   <div class="mod-list" id="mod-list"></div>
+  <button class="mod-btn secondary" onclick="verificarActualizacionOTA(true)" style="margin-top:4px">Buscar actualizaci&oacute;n (v__BUILD_NUMBER__)</button>
   <button class="mod-btn secondary" onclick="mostrarCambiarPassword()" style="margin-top:4px">Cambiar contrase&ntilde;a</button>
   <button class="mod-btn secondary" onclick="logout()" style="margin-top:4px;border-color:rgba(239,68,68,.35);color:rgba(239,68,68,.9)">Cerrar sesi&oacute;n</button>
   <button id="mod-close" onclick="document.getElementById('mod-panel').classList.remove('show')">Cerrar</button>
@@ -425,6 +456,7 @@ body.st-panico    .sc-ico svg{stroke:var(--orange)}
 //  CONFIG
 // ════════════════════════════════════════════════════
 const API_BASE = 'https://lima.limenseguridad.com'
+const APP_BUILD = Number('__BUILD_NUMBER__') || 0
 const API = API_BASE + '/comando'
 const TK  = 'lima_token'
 const UK  = 'lima_user'
@@ -2308,7 +2340,99 @@ function iniciar() {
   }, 300)
 }
 
-// Botón RETROCEDER de Android — colgar VoIP si activo, si no minimizar la app
+function abrirUrlExterna(url) {
+  if (!url) return
+  if (window.LimaAndroid && typeof window.LimaAndroid.openExternal === 'function') {
+    window.LimaAndroid.openExternal(url)
+  } else {
+    window.open(url, '_blank')
+  }
+}
+
+function iniciarLoginGoogle() {
+  sfxTap()
+  const err = document.getElementById('login-err')
+  if (err) err.textContent = ''
+  abrirUrlExterna(API_BASE + '/auth-google.html')
+}
+
+let _ultimoDeepLinkToken = ''
+async function manejarDeepLinkAuth(rawUrl) {
+  try {
+    if (!rawUrl || !rawUrl.startsWith('lima://auth')) return
+    const qIdx = rawUrl.indexOf('?')
+    if (qIdx === -1) return
+    const params = new URLSearchParams(rawUrl.slice(qIdx + 1))
+    const tk = params.get('token')
+    if (!tk || tk === _ultimoDeepLinkToken) return
+    _ultimoDeepLinkToken = tk
+
+    const err = document.getElementById('login-err')
+    if (err) err.textContent = 'Validando sesión de Google...'
+
+    const r = await fetch(API_BASE + '/api/auth/me', {
+      headers: { Authorization: 'Bearer ' + tk }
+    })
+    const d = await r.json().catch(() => ({}))
+    if (!r.ok || !d.ok || !d.usuario) {
+      if (err) err.textContent = d.error || 'No se pudo completar el ingreso con Google'
+      return
+    }
+    localStorage.setItem(TK, tk)
+    localStorage.setItem(UK, JSON.stringify(d.usuario))
+    localStorage.setItem(MK, JSON.stringify(d.modulos || ['alarma']))
+    if (window.LimaAndroid && typeof window.LimaAndroid.saveToken === 'function') {
+      window.LimaAndroid.saveToken(tk)
+    }
+    if (err) err.textContent = ''
+    document.getElementById('login').classList.add('hide')
+    beepOk()
+    iniciar()
+    if (typeof iniciarWakeWord === 'function') iniciarWakeWord()
+  } catch (e) {
+    const err = document.getElementById('login-err')
+    if (err) err.textContent = 'Error de conexión al validar Google'
+  }
+}
+
+let _otaReleaseUrl = ''
+async function verificarActualizacionOTA(manual = false) {
+  try {
+    if (manual) {
+      document.getElementById('mod-panel')?.classList.remove('show')
+      toast('Buscando actualizaciones...', '')
+    }
+    const r = await fetch(API_BASE + '/api/apk/latest' + (manual ? '?force=1' : ''))
+    const d = await r.json().catch(() => ({}))
+    if (!r.ok || !d.ok) {
+      if (manual) toast('No se pudo consultar actualizaciones', 'err')
+      return
+    }
+    if (d.build > APP_BUILD && d.url) {
+      _otaReleaseUrl = d.url
+      const title = document.getElementById('ota-title')
+      const sub = document.getElementById('ota-sub')
+      const banner = document.getElementById('ota-banner')
+      if (title) title.textContent = `Nueva versión ${d.tag || ('v' + d.build)} disponible`
+      if (sub) sub.textContent = `Tu versión actual es v${APP_BUILD}. Tocá Actualizar para instalar.`
+      if (banner) banner.classList.add('show')
+      if (manual) toast(`Disponible ${d.tag || ('v' + d.build)}`, 'ok')
+    } else if (manual) {
+      toast(`Tenés la última versión (v${APP_BUILD})`, 'ok')
+    }
+  } catch {
+    if (manual) toast('Sin conexión para verificar actualizaciones', 'err')
+  }
+}
+
+function descargarActualizacionOTA() {
+  sfxTap()
+  if (!_otaReleaseUrl) return
+  toast('Abriendo descarga de nueva versión...', 'ok')
+  abrirUrlExterna(_otaReleaseUrl)
+}
+
+// Botón RETROCEDER de Android + Deep Link lima://auth
 if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App) {
   window.Capacitor.Plugins.App.addListener('backButton', function(info) {
     if (_voipActiva) {
@@ -2318,7 +2442,16 @@ if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App
       window.Capacitor.Plugins.App.minimizeApp()
     }
   })
+  window.Capacitor.Plugins.App.addListener('appUrlOpen', function(event) {
+    if (event && event.url) manejarDeepLinkAuth(event.url)
+  })
+  if (typeof window.Capacitor.Plugins.App.getLaunchUrl === 'function') {
+    window.Capacitor.Plugins.App.getLaunchUrl().then(function(res) {
+      if (res && res.url) manejarDeepLinkAuth(res.url)
+    }).catch(function() {})
+  }
 }
+setTimeout(function() { verificarActualizacionOTA(false) }, 3000)
 
 // Release mic when app goes to background (prevents "NotReadableError" on resume)
 document.addEventListener('visibilitychange', () => {
