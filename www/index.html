@@ -168,8 +168,8 @@ body.st-panico    .sc-ico svg{stroke:var(--orange)}
 .pin-dot{width:22px;height:22px;border-radius:50%;background:var(--bg3);border:2px solid var(--border2);transition:all .18s}
 .pin-dot.filled{background:var(--p);border-color:var(--pL);box-shadow:0 0 14px rgba(129,140,248,.65);transform:scale(1.1)}
 #pin-pad{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;width:min(92vw,360px)}
-.pin-key{background:var(--bg2);border:1.5px solid var(--border2);color:var(--text);border-radius:16px;min-height:76px;padding:14px 0;font-size:32px;font-weight:800;cursor:pointer;text-align:center;transition:transform .1s,background .15s,border-color .15s;touch-action:manipulation;user-select:none}
-.pin-key:active{background:var(--c-dim);border-color:var(--p);transform:scale(.94)}
+.pin-key{background:var(--bg2);border:1.5px solid var(--border2);color:var(--text);border-radius:16px;min-height:76px;padding:14px 0;font-size:32px;font-weight:800;cursor:pointer;text-align:center;transition:transform .06s,background .08s,border-color .08s;touch-action:manipulation;user-select:none}
+.pin-key:active,.pin-key.hit{background:var(--pD);border-color:var(--pL);color:#fff;transform:scale(.93)}
 #pin-cancel{font-size:16px;font-weight:700;color:var(--text2);background:var(--bg2);border:1px solid var(--border2);border-radius:12px;cursor:pointer;padding:14px 32px;letter-spacing:1.5px;text-transform:uppercase;margin-top:6px;touch-action:manipulation}
 #pin-cancel:active{background:var(--bg3);transform:scale(.96)}
 #pin-err{font-size:15px;font-weight:600;color:var(--red);min-height:20px;letter-spacing:.5px;text-align:center}
@@ -392,10 +392,10 @@ body.st-panico    .sc-ico svg{stroke:var(--orange)}
   <div id="pin-dots"><div class="pin-dot" id="pd0"></div><div class="pin-dot" id="pd1"></div><div class="pin-dot" id="pd2"></div><div class="pin-dot" id="pd3"></div></div>
   <div id="pin-err"></div>
   <div id="pin-pad">
-    <button class="pin-key" onclick="pinKey('1')">1</button><button class="pin-key" onclick="pinKey('2')">2</button><button class="pin-key" onclick="pinKey('3')">3</button>
-    <button class="pin-key" onclick="pinKey('4')">4</button><button class="pin-key" onclick="pinKey('5')">5</button><button class="pin-key" onclick="pinKey('6')">6</button>
-    <button class="pin-key" onclick="pinKey('7')">7</button><button class="pin-key" onclick="pinKey('8')">8</button><button class="pin-key" onclick="pinKey('9')">9</button>
-    <button class="pin-key" onclick="pinKey('del')">&#9003;</button><button class="pin-key" onclick="pinKey('0')">0</button><button class="pin-key" onclick="pinKey('ok')" style="color:var(--green)">&#10003;</button>
+    <button class="pin-key" onpointerdown="event.preventDefault();pinKey('1',this)">1</button><button class="pin-key" onpointerdown="event.preventDefault();pinKey('2',this)">2</button><button class="pin-key" onpointerdown="event.preventDefault();pinKey('3',this)">3</button>
+    <button class="pin-key" onpointerdown="event.preventDefault();pinKey('4',this)">4</button><button class="pin-key" onpointerdown="event.preventDefault();pinKey('5',this)">5</button><button class="pin-key" onpointerdown="event.preventDefault();pinKey('6',this)">6</button>
+    <button class="pin-key" onpointerdown="event.preventDefault();pinKey('7',this)">7</button><button class="pin-key" onpointerdown="event.preventDefault();pinKey('8',this)">8</button><button class="pin-key" onpointerdown="event.preventDefault();pinKey('9',this)">9</button>
+    <button class="pin-key" onpointerdown="event.preventDefault();pinKey('del',this)">&#9003;</button><button class="pin-key" onpointerdown="event.preventDefault();pinKey('0',this)">0</button><button class="pin-key" onpointerdown="event.preventDefault();pinKey('ok',this)" style="color:var(--green)">&#10003;</button>
   </div>
   <button id="pin-cancel" onclick="cerrarPin()">Cancelar</button>
 </div>
@@ -754,28 +754,45 @@ function mostrarModulos() {
 }
 
 // ════════════════════════════════════════════════════
-//  AUDIO (beeps)
+//  AUDIO (sonidos piezoeléctricos agudos estilo teclado de alarma)
 // ════════════════════════════════════════════════════
 const AC = window.AudioContext || window.webkitAudioContext
 let actx
-function beep(f=660,d=.08,v=.18) {
-  if(!actx) actx = new AC()
-  const o=actx.createOscillator(),g=actx.createGain()
-  o.connect(g);g.connect(actx.destination)
-  o.frequency.value=f;g.gain.setValueAtTime(v,actx.currentTime)
-  g.gain.exponentialRampToValueAtTime(.001,actx.currentTime+d)
-  o.start();o.stop(actx.currentTime+d)
+function _getAudioCtx() {
+  if (!actx) actx = new AC()
+  if (actx.state === 'suspended') actx.resume().catch(() => {})
+  return actx
 }
-function beepOk()    { beep(660,.07);setTimeout(()=>beep(880,.09),100) }
-function beepErr()   { beep(220,.25,.3) }
-function beepAlarm() { beep(880,.1);setTimeout(()=>beep(880,.1),150);setTimeout(()=>beep(1100,.2),300) }
-function beepPanic() { for(let i=0;i<5;i++) setTimeout(()=>beep(1200,.1,.4),i*120) }
+function _tone(f, d, v = .16, delay = 0, type = 'triangle') {
+  try {
+    const c = _getAudioCtx()
+    const t0 = c.currentTime + delay
+    const o = c.createOscillator(), g = c.createGain()
+    o.type = type
+    o.frequency.setValueAtTime(f, t0)
+    g.gain.setValueAtTime(0.0001, t0)
+    g.gain.linearRampToValueAtTime(v, t0 + 0.004)
+    g.gain.exponentialRampToValueAtTime(0.0008, t0 + d)
+    o.connect(g); g.connect(c.destination)
+    o.start(t0); o.stop(t0 + d + 0.01)
+  } catch {}
+}
+function beep(f=2600,d=.05,v=.16) { _tone(f, d, v, 0, 'triangle') }
+function beepOk()    { _tone(2600,.05,.16,0); _tone(3200,.08,.18,.07) }
+function beepErr()   { sfxErr() }
+function beepAlarm() { _tone(2900,.09,.22,0); _tone(3300,.09,.22,.12); _tone(2900,.14,.22,.24) }
+function beepPanic() { for(let i=0;i<5;i++) _tone(3100,.08,.26,i*.11) }
 function _vib(p)     { try { if (navigator.vibrate) navigator.vibrate(p) } catch {} }
-function sfxTap()    { beep(520,.035,.14); _vib(15) }
-function sfxArm()    { beep(520,.08,.22); setTimeout(()=>beep(780,.13,.24),95); _vib([40,50,80]) }
-function sfxDisarm() { beep(880,.07,.2); setTimeout(()=>beep(660,.07,.2),85); setTimeout(()=>beep(520,.12,.22),170); _vib([30,40,30]) }
-function sfxPgm()    { beep(740,.08,.2); _vib(35) }
-function sfxErr()    { beep(230,.14,.28); setTimeout(()=>beep(170,.22,.28),150); _vib([110,60,110]) }
+// Tecla de teclado de alarma (pitido piezo agudo instantáneo)
+function sfxTap()    { _tone(2850, .032, .15, 0, 'triangle'); _vib(14) }
+// Armado (2 pitidos agudos ascendentes de confirmación)
+function sfxArm()    { _tone(2450, .065, .18, 0); _tone(3150, .11, .2, .085); _vib([35,45,70]) }
+// Desarmado (3 pitidos agudos cristalinos descendentes)
+function sfxDisarm() { _tone(3200, .05, .17, 0); _tone(2750, .05, .17, .068); _tone(2350, .09, .19, .136); _vib([25,35,25]) }
+// PGM / Relé
+function sfxPgm()    { _tone(3300, .045, .16, 0); _tone(2950, .06, .16, .06); _vib(30) }
+// Rechazo / Zona abierta / PIN erróneo (bi-bi-bi agudo típico de teclado Intelbras)
+function sfxErr()    { _tone(1950, .07, .22, 0, 'square'); _tone(1950, .07, .22, .11, 'square'); _tone(1950, .09, .22, .22, 'square'); _vib([90,50,90]) }
 
 // ════════════════════════════════════════════════════
 //  RESPUESTA IA
@@ -2154,12 +2171,16 @@ function actualizarPinDots() {
   for(let i=0;i<4;i++)
     document.getElementById('pd'+i).className = 'pin-dot'+(i<pinVal.length?' filled':'')
 }
-function pinKey(k) {
+function pinKey(k, el) {
+  if (el) {
+    el.classList.add('hit')
+    setTimeout(() => el.classList.remove('hit'), 110)
+  }
   sfxTap()
   if(k==='del') { pinVal=pinVal.slice(0,-1); actualizarPinDots(); return }
   if(k==='ok') { if(pinVal.length===4) enviarPin(); else { sfxErr(); document.getElementById('pin-err').textContent='Ingresá 4 dígitos' } return }
   if(pinVal.length < 4) { pinVal+=k; actualizarPinDots() }
-  if(pinVal.length === 4) setTimeout(enviarPin, 160)
+  if(pinVal.length === 4) setTimeout(enviarPin, 110)
 }
 async function enviarPin() {
   const code = pinVal

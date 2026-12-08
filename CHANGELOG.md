@@ -1,5 +1,10 @@
 # Changelog — Lima APK
 
+## Build 60 — 2026-12-08
+### Polish: Teclado PIN instantáneo (`onpointerdown`, 0ms) y sonidos piezo agudos estilo teclado Intelbras
+- Teclas del teclado PIN cambiadas de `onclick` a `onpointerdown` con respuesta visual `.hit` inmediata y `AudioContext` persistente (elimina el retardo táctil de Android WebView).
+- Nuevos sonidos piezoeléctricos agudos (`2200–3300 Hz`, onda `triangle` / `square` estilo teclado físico de alarma Intelbras) para tecla, armado, desarmado, PGM y error `bi-bi-bi`.
+
 ## Build 59 — 2026-12-08
 ### UX Accesible (Personas Mayores), Paleta Oficial LIMA, Teclado PIN Pantalla Completa y Sonidos/Vibración
 - **Paleta 100% oficial LIMA (`:root`):** eliminados colores genéricos; botones, spinner de 3 anillos y estados de zonas usan estrictamente `--bg2`, `--bg3`, `--p`, `--pL`, `--green`, `--red`, `--amber`, `--cyan`.
