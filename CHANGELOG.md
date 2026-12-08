@@ -1,5 +1,11 @@
 # Changelog — Lima APK
 
+## Build 54 — 2026-12-08
+### UX & Control Completo: Botones Fijos, Spinner 3 Anillos, Zonas, Noche y Anular Zona
+- Botones fijos en **Mi Alarma**: al enviar comandos o actualizar ya no se borra el contenido de la pantalla; aparece un indicador compacto con 3 semicírculos concéntricos girando en distintos sentidos y velocidades.
+- Nueva grilla de **Estado de Zonas (Z1–Z8+)** debajo de los botones (OK / Abierta / Alarma / Anulada), con toque rápido para anular.
+- Agregados los botones **🌙 Noche (Parcial)** y **⊘ Anular Zona (Bypass)**.
+
 ## Build 53 — 2026-12-08
 ### Feature: Control Nativo de Paneles Intelbras (AMT 1000 / AMT 2018 / 4010) vía `0xE9`
 - `abrirModuloAlarma(forceLive)`: consulta en paralelo `/api/modulo/alarma/panel` (protocolo nativo `0xE9` vía JANO `:9010`), `/api/modulo/alarma` (eventos receptora) y `/api/modulo/alarma/bridge` (retrocompatible).
