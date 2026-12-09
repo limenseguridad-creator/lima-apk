@@ -138,6 +138,21 @@ jobs:
           yes | sdkmanager --sdk_root=$ANDROID_SDK_ROOT "platforms;android-34" "build-tools;34.0.0" "platform-tools" 2>/dev/null || true
           yes | sdkmanager --sdk_root=$ANDROID_SDK_ROOT --licenses 2>/dev/null || true
 
+      - name: Restore fixed signing keystore & set versionCode
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_DEBUG_KEYSTORE_B64 }}
+        run: |
+          if [ -n "$KEYSTORE_B64" ]; then
+            mkdir -p "$HOME/.android"
+            echo "$KEYSTORE_B64" | base64 -d > "$HOME/.android/debug.keystore"
+            echo "Fixed debug.keystore restored ($(wc -c < "$HOME/.android/debug.keystore") bytes)"
+          else
+            echo "::warning::ANDROID_DEBUG_KEYSTORE_B64 not set — OTA updates will fail signature check"
+          fi
+          GRADLE=android/app/build.gradle
+          sed -i "s/versionCode [0-9]\+/versionCode ${{ github.run_number }}/" $GRADLE
+          sed -i "s/versionName \"[^\"]*\"/versionName \"2.1.${{ github.run_number }}\"/" $GRADLE
+
       - name: Build Debug APK
         run: |
           cd android

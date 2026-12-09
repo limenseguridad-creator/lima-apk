@@ -1,5 +1,10 @@
 # Changelog — Lima APK
 
+## Build 64 — 2026-12-09
+### Fix OTA: Firma fija (`ANDROID_DEBUG_KEYSTORE_B64`) y `versionCode` incremental automático
+- Restauración de `debug.keystore` fijo desde GitHub Secrets en cada build de CI para mantener la misma firma digital entre versiones y permitir actualizaciones OTA encima sin desinstalar.
+- `versionCode` y `versionName` (`2.1.<run_number>`) inyectados automáticamente en `android/app/build.gradle`.
+
 ## Build 63 — 2026-12-08
 ### UI Polish: Campanita compacta de Notificaciones en el header + íconos vectoriales de Bunker Dome (Lucide)
 - Removido el bloque grande de Notificaciones de la grilla principal (vuelve la simetría 2×3 limpia) y movido a una **campanita compacta** (`#btn-notif-hdr`) en la barra superior junto a `⚙️` con globito rojo de mensajes sin leer.
