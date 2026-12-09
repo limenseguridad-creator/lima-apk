@@ -5,21 +5,28 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="LIMA">
+<meta name="apple-mobile-web-app-title" content="Limen One">
 <meta name="theme-color" content="#080b14">
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="manifest" href="/manifest.json">
 <link rel="apple-touch-icon" href="/img/lima_frente.png">
-<title>LIMA · LIMEN Seguridad</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@500;600;700;800&family=Michroma&display=swap" rel="stylesheet">
+<title>LIMEN ONE &middot; LIMEN Seguridad</title>
 <style>
 :root{
   --bg:#080b14;--bg2:#0f1520;--bg3:#141c2e;
-  --border:rgba(129,140,248,.13);--border2:rgba(129,140,248,.22);
+  --border:rgba(129,140,248,.16);--border2:rgba(129,140,248,.28);
   --p:#818cf8;--pD:#4338ca;--pL:#a5b4fc;
   --red:#ef4444;--green:#22c55e;--orange:#f59e0b;--cyan:#06b6d4;
   --text:#f1f5f9;--text2:#cbd5e1;--muted:#64748b;
   --safe-t:env(safe-area-inset-top,0px);--safe-b:env(safe-area-inset-bottom,0px);
-  --hdr-h:calc(var(--safe-t) + 56px);--chat-h:calc(var(--safe-b) + 168px);
+  --hdr-h:calc(var(--safe-t) + 60px);--chat-h:calc(var(--safe-b) + 10px);
+  --font-display:'Michroma','Exo 2',sans-serif;
+  --font-ui:'Exo 2','Segoe UI',system-ui,sans-serif;
+  --cut-lg:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,14px 100%,0 calc(100% - 14px));
+  --cut-sm:polygon(0 0,calc(100% - 9px) 0,100% 9px,100% 100%,9px 100%,0 calc(100% - 9px));
   --c-main:#818cf8;--c-glow:#a5b4fc;--c-dark:#4338ca;--c-dim:rgba(129,140,248,.12);
   --violet-main:#818cf8;--violet-glow:#a5b4fc;--violet-dark:#4338ca;--violet-dim:rgba(129,140,248,.12);
   --red-main:#ef4444;--red-glow:#f87171;--red-dark:#991b1b;--red-dim:rgba(239,68,68,.12);
@@ -34,7 +41,8 @@ body.lima-red   {--c-main:#ef4444;--c-glow:#f87171;--c-dark:#991b1b;--c-dim:rgba
 body.lima-green {--c-main:#22c55e;--c-glow:#4ade80;--c-dark:#166534;--c-dim:rgba(34,197,94,.12)}
 body.lima-amber {--c-main:#f59e0b;--c-glow:#fbbf24;--c-dark:#92400e;--c-dim:rgba(245,158,11,.12)}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--text);font-family:'Segoe UI',system-ui,sans-serif}
+html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--text);font-family:var(--font-ui)}
+button,input,textarea,select{font-family:var(--font-ui)}
 #login{position:fixed;inset:0;z-index:999;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:32px 24px;background:var(--bg)}
 #login.hide{display:none}
 .login-logo{width:72px;height:72px;object-fit:cover;border-radius:14px;border:1px solid var(--border2);margin-bottom:18px}
@@ -316,6 +324,18 @@ body.st-panico    .sc-ico svg{stroke:var(--orange)}
 .zona-line.abierta{color:var(--amber-glow)}
 .zona-line.alarma{color:var(--red-glow)}
 .zona-line.bypass{color:var(--text2);text-decoration:line-through}
+/* ═══ SISTEMA DE DISEÑO PERPETUO LIMEN ONE (Michroma + Exo 2 + 2 Esquinas Cruzadas 45°) ═══ */
+.login-name,#hdr-name,.sc-value,#modulo-titulo,#pin-title{font-family:var(--font-display)}
+.login-name{font-size:24px;letter-spacing:5px}
+#hdr-name{font-size:15px;letter-spacing:3px}
+.sc-value{font-size:21px;letter-spacing:1.4px}
+.login-logo{border-radius:0;clip-path:var(--cut-lg)}
+.status-card-main,.tile,.mod-card,.notif-card,.ota-banner,.panic-opt,.cam-card{border-radius:0!important;clip-path:var(--cut-lg)}
+.sc-ico,.tile-ico-wrap,.btn-login,.btn-google,.lf input,.mod-btn,.pin-key,#pin-cancel,#btn-settings,#btn-notif-hdr,.ota-btn,.ota-close,.alarma-status,#estado-badge,#toast,.cam-play-btn{border-radius:0!important;clip-path:var(--cut-sm)}
+.tile{padding:18px 15px;min-height:112px}
+.tile-row{grid-column:1/-1;flex-direction:row;align-items:center;padding:15px 18px;gap:14px;min-height:auto}
+#chat-panel,#lima-state-lbl{display:none!important}
+#toast{bottom:calc(var(--safe-b) + 28px)}
 </style>
 <script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/hls.js@latest/dist/hls.min.js"></script>
@@ -323,9 +343,9 @@ body.st-panico    .sc-ico svg{stroke:var(--orange)}
 <body>
 <!-- LOGIN -->
 <div id="login">
-  <img class="login-logo" src="/img/lima_frente.png" alt="LIMA">
-  <div class="login-name">LIMA</div>
-  <div class="login-sub">Asistente IA &middot; LIMEN Seguridad</div>
+  <img class="login-logo" src="/img/lima_frente.png" alt="Limen One">
+  <div class="login-name">LIMEN ONE</div>
+  <div class="login-sub">LIMEN SEGURIDAD</div>
   <div class="login-build">BUILD #__BUILD_NUMBER__</div>
   <div class="login-card">
     <div class="lf"><label>Email</label><input type="email" id="l-email" placeholder="tu@email.com" autocomplete="email"/></div>
@@ -357,8 +377,8 @@ body.st-panico    .sc-ico svg{stroke:var(--orange)}
 <!-- HEADER -->
 <div id="header">
   <div>
-    <div id="hdr-name">LIMA</div>
-    <div id="hdr-sub">LIMEN Seguridad</div>
+    <div id="hdr-name">LIMEN ONE</div>
+    <div id="hdr-sub">LIMEN SEGURIDAD</div>
   </div>
   <div id="hdr-center">
     <div id="estado-badge">
@@ -418,13 +438,9 @@ body.st-panico    .sc-ico svg{stroke:var(--orange)}
       <div class="tile-ico-wrap"><svg viewBox="0 0 24 24"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg></div>
       <span class="tile-name">Mi Hogar</span>
     </button>
-    <button class="tile" id="sbtn-historial" onclick="abrirHistorial()">
+    <button class="tile tile-row" id="sbtn-historial" onclick="abrirHistorial()">
       <div class="tile-ico-wrap"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg></div>
-      <span class="tile-name">Historial</span>
-    </button>
-    <button class="tile" onclick="expandirChat()">
-      <div class="tile-ico-wrap"><svg viewBox="0 0 24 24"><path d="M12 8V4H8"/><rect width="16" height="12" x="4" y="8" rx="2"/><path d="M2 14h2"/><path d="M20 14h2"/><path d="M15 13v2"/><path d="M9 13v2"/></svg></div>
-      <span class="tile-name">Asistente</span>
+      <div style="flex:1"><span class="tile-name">Historial</span><div class="tile-sub">Eventos recientes del sistema</div></div>
     </button>
     <button class="tile tile-panico locked" id="sbtn-panico" onclick="accionPanico()">
       <div class="tile-ico-wrap"><svg viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="M12 8v4"/><path d="M12 16h.01"/></svg></div>
@@ -735,8 +751,28 @@ const typingEl = document.getElementById('typing')
 const inp     = document.getElementById('inp')
 const btnSend = document.getElementById('btn-send')
 
-function abrirHistorial() {
-  chatEl.scrollTop = chatEl.scrollHeight
+async function abrirHistorial() {
+  sfxTap()
+  document.getElementById('modulo-titulo').textContent = 'Historial'
+  document.getElementById('modulo-body').innerHTML = '<div class="mod-card" style="text-align:center;padding:28px;font-size:16px;color:var(--text2)">Cargando eventos...</div>'
+  document.getElementById('modulo-panel').classList.add('show')
+  try {
+    const r = await fetch(API_BASE + '/api/modulo/alarma?mode=db', {
+      headers: { Authorization: 'Bearer ' + (getToken() || '') }
+    })
+    const d = await r.json().catch(() => ({}))
+    const evs = Array.isArray(d.eventos) ? d.eventos : []
+    if (!evs.length) {
+      document.getElementById('modulo-body').innerHTML = '<div class="mod-card" style="text-align:center;padding:28px;font-size:16px;color:var(--text2)">Sin eventos recientes registrados.</div>'
+      return
+    }
+    const esc = s => String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+    document.getElementById('modulo-body').innerHTML = '<div class="mod-card">' + evs.slice(0, 30).map(e =>
+      `<div class="mod-ev"><span class="mod-ev-desc" style="font-size:15px">${esc(e.descripcion || e.tipo || 'Evento')}</span><span class="mod-ev-hora" style="font-size:13px">${esc(e.hora || e.fecha || '')}</span></div>`
+    ).join('') + '</div>'
+  } catch {
+    document.getElementById('modulo-body').innerHTML = '<div class="mod-card" style="text-align:center;padding:24px;font-size:16px;color:var(--red)">No se pudo cargar el historial.</div>'
+  }
 }
 
 function ahora() {
@@ -2391,26 +2427,7 @@ function iniciar() {
   cargarBadgeNotificaciones()
   setInterval(cargarBadgeNotificaciones, 60000)
   actualizarBtnMic()
-  const _salKey = 'lima_saludo_' + (u?.id || u?.usuario || 'u')
-  if (!localStorage.getItem(_salKey)) {
-    localStorage.setItem(_salKey, '1')
-    setTimeout(() => {
-      const nombre = u?.nombre?.split(' ')[0] || ''
-      addMsg(`Hola${nombre?' '+nombre:''}, soy LIMA. ¿En qué puedo ayudarte?`, 'lima', 'bienvenida')
-      if (ttsEnabled) {
-        window.speechSynthesis.cancel()
-        const utter = new SpeechSynthesisUtterance(`Hola${nombre?' '+nombre:''}, soy LIMA. ¿En qué puedo ayudarte?`)
-        utter.lang = 'es-AR'; utter.rate = 1.05
-        utter.onstart = () => { setAvatarState('speaking'); setWaveState('speaking') }
-        utter.onend = () => {
-          setAvatarState('idle'); setWaveState('idle')
-          actualizarBtnMic()
-        }
-        window.speechSynthesis.speak(utter)
-      }
-    }, 800)
-  }
-  // Conectar socket VoIP (permiso de microfono ya concedido al instalar la app)
+  // Limen One: sin saludo de voz IA ni chat automático
   voipConectar()
   // Pending widget action (cold start from widget)
   setTimeout(() => {
@@ -2895,13 +2912,8 @@ function iniciarWakeWord() {
   try { wakeWordRec.start(); } catch (e) {}
 }
 
-// Enganchar el Wake Word al inicio de sesión y carga
-const _oldHacerLogin = window.hacerLogin;
-window.hacerLogin = async function() {
-  if (typeof _oldHacerLogin === 'function') await _oldHacerLogin();
-  if (getToken()) iniciarWakeWord();
-}
-if (getToken()) setTimeout(iniciarWakeWord, 2000);
+// Wake Word / IA desactivado en Limen One (LIMA IA se maneja como módulo aparte)
+function iniciarWakeWord() {}
 
 </script>
 </body></html>

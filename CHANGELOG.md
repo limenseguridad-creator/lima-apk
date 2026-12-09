@@ -1,4 +1,10 @@
-# Changelog — Lima APK
+# Changelog — Limen One
+
+## Build 66 — 2026-12-09
+### Rebrand a Limen One + Sistema de Diseño Perpetuo LIMEN (Michroma / Exo 2 + 2 Esquinas Cruzadas 45°) + Sin IA embebida
+- **Limen One:** renombrada la app a **Limen One** (manteniendo `appId: com.limenseguridad.lima` para actualización OTA directa sin reinstalar).
+- **LIMA IA separada:** eliminado el panel de chat inferior, botón *Asistente*, saludo de voz y *wake word* continuo para liberar 100% de la pantalla y ahorrar batería/permisos. **Historial** ahora abre directamente los eventos del sistema.
+- **Nuevo Sistema de Diseño LIMEN:** tipografía oficial **`Michroma`** (marca/títulos, idéntica al logo `LIMEN SEGURIDAD`) + **`Exo 2`** (UI y lectura), geometría de **2 esquinas cruzadas a 45°** en tarjetas, tiles, botones, inputs y modales, combinada con los **4 hexágonos** en Mi Alarma.
 
 ## Build 65 — 2026-12-09
 ### UI: 4 botones hexagonales estilo LimenGPS en Mi Alarma (Activar, Desactivar, Noche, Bypass)
