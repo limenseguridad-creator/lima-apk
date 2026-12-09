@@ -1,5 +1,11 @@
 # Changelog — Limen One
 
+## Build 68 — 2026-12-09
+### UI: Modal propio Limen One (cero `prompt()` / `alert()` de Android) + limpieza final de emojis y badge 45°
+- Eliminados todos los cuadros nativos grises de Android (`prompt()` / `alert()`) y reemplazados por el nuevo **modal propio Limen One (`#limen-modal`)** con marco cerrado a 45°, tipografía `Michroma` + `Exo 2` y paleta oficial `:root`.
+- **Anular Zona (Bypass):** ahora muestra las zonas abiertas y nombradas como botones táctiles directos (1 toque para anular) + campo numérico Limen One.
+- Reemplazados los últimos emojis genéricos en Mi Alarma (`🔔`, `🟢`, `🔄`, `💾`) por LED de estado + íconos Lucide vectoriales, y convertido el badge `DESARMADO`/`ARMADO` al marco cerrado a 45°.
+
 ## Build 67 — 2026-12-09
 ### Fix visual: Marco cerrado continuo de 1.5px siguiendo las diagonales a 45°
 - Implementado doble marco geométrico (`clip-path` exterior + relleno interior `::before` inset `1.5px` con compensación de bisel `13.4px`/`8.4px`) en tarjetas, tiles, botones, modales, teclas PIN e inputs para que el borde sea un polígono cerrado continuo que recorre limpiamente ambas diagonales de 45°.
