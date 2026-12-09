@@ -1,5 +1,9 @@
 # Changelog — Lima APK
 
+## Build 65 — 2026-12-09
+### UI: 4 botones hexagonales estilo LimenGPS en Mi Alarma (Activar, Desactivar, Noche, Bypass)
+- Reemplazados los 4 botones rectangulares de control de **Mi Alarma** por 4 **hexágonos táctiles grandes** (`126×140px`, `clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%)`) estilo **LimenGPS**, con borde luminoso de la paleta oficial LIMA (`--red`, `--green`, `--p`, `--orange`), íconos vectoriales Lucide de `30px` y etiquetas grandes legibles (**Activar**, **Desactivar**, **Noche**, **Bypass**).
+
 ## Build 64 — 2026-12-09
 ### Fix OTA: Firma fija (`ANDROID_DEBUG_KEYSTORE_B64`) y `versionCode` incremental automático
 - Restauración de `debug.keystore` fijo desde GitHub Secrets en cada build de CI para mantener la misma firma digital entre versiones y permitir actualizaciones OTA encima sin desinstalar.
