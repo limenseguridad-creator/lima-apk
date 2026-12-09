@@ -26,7 +26,9 @@
   --font-display:'Michroma','Exo 2',sans-serif;
   --font-ui:'Exo 2','Segoe UI',system-ui,sans-serif;
   --cut-lg:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,14px 100%,0 calc(100% - 14px));
+  --cut-lg-in:polygon(0 0,calc(100% - 13.4px) 0,100% 13.4px,100% 100%,13.4px 100%,0 calc(100% - 13.4px));
   --cut-sm:polygon(0 0,calc(100% - 9px) 0,100% 9px,100% 100%,9px 100%,0 calc(100% - 9px));
+  --cut-sm-in:polygon(0 0,calc(100% - 8.4px) 0,100% 8.4px,100% 100%,8.4px 100%,0 calc(100% - 8.4px));
   --c-main:#818cf8;--c-glow:#a5b4fc;--c-dark:#4338ca;--c-dim:rgba(129,140,248,.12);
   --violet-main:#818cf8;--violet-glow:#a5b4fc;--violet-dark:#4338ca;--violet-dim:rgba(129,140,248,.12);
   --red-main:#ef4444;--red-glow:#f87171;--red-dark:#991b1b;--red-dim:rgba(239,68,68,.12);
@@ -324,14 +326,79 @@ body.st-panico    .sc-ico svg{stroke:var(--orange)}
 .zona-line.abierta{color:var(--amber-glow)}
 .zona-line.alarma{color:var(--red-glow)}
 .zona-line.bypass{color:var(--text2);text-decoration:line-through}
-/* ═══ SISTEMA DE DISEÑO PERPETUO LIMEN ONE (Michroma + Exo 2 + 2 Esquinas Cruzadas 45°) ═══ */
+/* ═══ SISTEMA DE DISEÑO PERPETUO LIMEN ONE (Michroma + Exo 2 + Marco Cerrado 45°) ═══ */
 .login-name,#hdr-name,.sc-value,#modulo-titulo,#pin-title{font-family:var(--font-display)}
 .login-name{font-size:24px;letter-spacing:5px}
 #hdr-name{font-size:15px;letter-spacing:3px}
 .sc-value{font-size:21px;letter-spacing:1.4px}
 .login-logo{border-radius:0;clip-path:var(--cut-lg)}
-.status-card-main,.tile,.mod-card,.notif-card,.ota-banner,.panic-opt,.cam-card{border-radius:0!important;clip-path:var(--cut-lg)}
-.sc-ico,.tile-ico-wrap,.btn-login,.btn-google,.lf input,.mod-btn,.pin-key,#pin-cancel,#btn-settings,#btn-notif-hdr,.ota-btn,.ota-close,.alarma-status,#estado-badge,#toast,.cam-play-btn{border-radius:0!important;clip-path:var(--cut-sm)}
+
+/* Marco cerrado continuo a 45° (tarjetas, tiles, modales) */
+.status-card-main,.tile,.mod-card,.notif-card,.ota-banner,.panic-opt,.cam-card{
+  position:relative;border:none!important;border-radius:0!important;
+  clip-path:var(--cut-lg);background:var(--cut-border,rgba(129,140,248,.34))!important;
+  isolation:isolate;
+}
+.status-card-main::before,.tile::before,.mod-card::before,.notif-card::before,.ota-banner::before,.panic-opt::before,.cam-card::before{
+  content:'';position:absolute;inset:1.5px;z-index:-1;
+  background:var(--cut-fill,var(--bg2));clip-path:var(--cut-lg-in);pointer-events:none;
+}
+body.st-armado .status-card-main{--cut-border:rgba(239,68,68,.6);--cut-fill:#180f16}
+body.st-desarmado .status-card-main{--cut-border:rgba(34,197,94,.6);--cut-fill:#0d1a16}
+body.st-panico .status-card-main{--cut-border:rgba(245,158,11,.7);--cut-fill:#1c160e}
+.tile:active{--cut-border:var(--p);--cut-fill:var(--bg3)}
+.tile-panico{--cut-border:rgba(239,68,68,.55);--cut-fill:#180f16}
+.tile-panico:active{--cut-border:var(--red);--cut-fill:#241118}
+.ota-banner{--cut-border:var(--p);--cut-fill:var(--bg2)}
+.notif-card.tipo-mora{--cut-border:rgba(239,68,68,.65)}
+.notif-card.tipo-promocion{--cut-border:rgba(129,140,248,.65)}
+.notif-card.tipo-alerta{--cut-border:rgba(245,158,11,.65)}
+.panic-opt.p-sonoro{--cut-border:rgba(239,68,68,.55);--cut-fill:#180f16}
+.panic-opt.p-silencioso{--cut-border:rgba(245,158,11,.55);--cut-fill:#1a150e}
+.panic-opt.p-fuego{--cut-border:rgba(249,115,22,.55);--cut-fill:#1c130d}
+.panic-opt.p-ayuda{--cut-border:rgba(129,140,248,.55);--cut-fill:#121528}
+
+/* Marco cerrado continuo a 45° (botones, íconos, badges, teclas PIN) */
+.sc-ico,.tile-ico-wrap,.btn-google,.mod-btn,.pin-key,#pin-cancel,#btn-settings,#btn-notif-hdr,.ota-close,.alarma-status,#estado-badge,#toast,.cam-play-btn{
+  position:relative;border:none!important;border-radius:0!important;
+  clip-path:var(--cut-sm);background:var(--cut-border,rgba(129,140,248,.32))!important;
+  isolation:isolate;
+}
+.sc-ico::before,.tile-ico-wrap::before,.btn-google::before,.mod-btn::before,.pin-key::before,#pin-cancel::before,#btn-settings::before,#btn-notif-hdr::before,.ota-close::before,.alarma-status::before,#estado-badge::before,#toast::before,.cam-play-btn::before{
+  content:'';position:absolute;inset:1.5px;z-index:-1;
+  background:var(--cut-fill,var(--bg3));clip-path:var(--cut-sm-in);pointer-events:none;
+}
+.btn-google{--cut-border:rgba(129,140,248,.42);--cut-fill:var(--bg2)}
+.btn-google:active{--cut-border:var(--p);--cut-fill:var(--bg3)}
+.mod-btn{--cut-border:var(--p);--cut-fill:var(--pD)}
+.mod-btn.secondary{--cut-border:rgba(129,140,248,.35);--cut-fill:var(--bg3)}
+.mod-btn.danger{--cut-border:var(--red);--cut-fill:#2a1218}
+.mod-btn.success{--cut-border:var(--green);--cut-fill:#0f261b}
+.pin-key{--cut-border:rgba(129,140,248,.38);--cut-fill:var(--bg2)}
+.pin-key.hit,.pin-key:active{--cut-border:var(--pL);--cut-fill:var(--pD)}
+#btn-settings,#btn-notif-hdr{--cut-border:rgba(129,140,248,.32);--cut-fill:var(--bg2)}
+.tile-panico .tile-ico-wrap{--cut-border:rgba(239,68,68,.55);--cut-fill:#241118}
+body.st-armado .sc-ico{--cut-border:rgba(239,68,68,.55);--cut-fill:#241118}
+body.st-desarmado .sc-ico{--cut-border:rgba(34,197,94,.55);--cut-fill:#0f261b}
+body.st-panico .sc-ico{--cut-border:rgba(245,158,11,.6);--cut-fill:#241c0d}
+.alarma-status.arm{--cut-border:rgba(239,68,68,.55);--cut-fill:#241118}
+.alarma-status.des{--cut-border:rgba(34,197,94,.55);--cut-fill:#0f261b}
+.alarma-status.pan{--cut-border:rgba(245,158,11,.6);--cut-fill:#241c0d}
+#toast.t-ok{--cut-border:var(--green);--cut-fill:var(--bg2)}
+#toast.t-err{--cut-border:var(--red);--cut-fill:var(--bg2)}
+
+/* Botones sólidos sin hueco y campos input con línea diagonal real */
+.btn-login,.ota-btn{border-radius:0!important;clip-path:var(--cut-sm)}
+.lf input{
+  border-radius:0!important;clip-path:var(--cut-sm);
+  border:1.5px solid rgba(129,140,248,.38);
+  background-color:var(--bg3);
+  background-image:linear-gradient(225deg,rgba(129,140,248,.48) 7.8px,transparent 8.2px),linear-gradient(45deg,rgba(129,140,248,.48) 7.8px,transparent 8.2px);
+}
+.lf input:focus{
+  border-color:var(--p);
+  background-image:linear-gradient(225deg,var(--p) 7.8px,transparent 8.2px),linear-gradient(45deg,var(--p) 7.8px,transparent 8.2px);
+}
 .tile{padding:18px 15px;min-height:112px}
 .tile-row{grid-column:1/-1;flex-direction:row;align-items:center;padding:15px 18px;gap:14px;min-height:auto}
 #chat-panel,#lima-state-lbl{display:none!important}
@@ -389,10 +456,12 @@ body.st-panico    .sc-ico svg{stroke:var(--orange)}
   <div id="hdr-right">
     <div id="hdr-hora">--:--</div>
     <div id="hdr-usuario"></div>
-    <button id="btn-notif-hdr" onclick="abrirNotificaciones()" aria-label="Notificaciones">
-      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+    <div style="position:relative;display:inline-flex">
+      <button id="btn-notif-hdr" onclick="abrirNotificaciones()" aria-label="Notificaciones">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+      </button>
       <span id="notif-badge" class="notif-badge">0</span>
-    </button>
+    </div>
     <button id="btn-settings" onclick="mostrarModulos()">
       <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
     </button>

@@ -1,5 +1,9 @@
 # Changelog — Limen One
 
+## Build 67 — 2026-12-09
+### Fix visual: Marco cerrado continuo de 1.5px siguiendo las diagonales a 45°
+- Implementado doble marco geométrico (`clip-path` exterior + relleno interior `::before` inset `1.5px` con compensación de bisel `13.4px`/`8.4px`) en tarjetas, tiles, botones, modales, teclas PIN e inputs para que el borde sea un polígono cerrado continuo que recorre limpiamente ambas diagonales de 45°.
+
 ## Build 66 — 2026-12-09
 ### Rebrand a Limen One + Sistema de Diseño Perpetuo LIMEN (Michroma / Exo 2 + 2 Esquinas Cruzadas 45°) + Sin IA embebida
 - **Limen One:** renombrada la app a **Limen One** (manteniendo `appId: com.limenseguridad.lima` para actualización OTA directa sin reinstalar).
