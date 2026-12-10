@@ -295,10 +295,10 @@ body.st-panico    .sc-ico svg{stroke:var(--orange)}
 .panic-opt.p-silencioso:active{background:rgba(245,158,11,.16)}
 .panic-opt.p-fuego:active     {background:rgba(249,115,22,.16)}
 .panic-opt.p-ayuda:active     {background:rgba(99,102,241,.16)}
-.cam-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.cam-card{background:var(--bg2);border:1px solid var(--border);border-radius:12px;overflow:hidden}
-.cam-header{display:flex;align-items:center;justify-content:space-between;padding:6px 8px}
-.cam-name{font-size:11px;font-weight:700;color:var(--pL);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:70%}
-.cam-loc{font-size:9px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:30%}
+.cam-grid{display:grid;grid-template-columns:1fr;gap:14px}.cam-card{background:var(--bg2);border:1px solid var(--border);overflow:hidden}
+.cam-header{display:flex;align-items:center;justify-content:space-between;padding:10px 14px}
+.cam-name{font-size:15px;font-weight:700;color:var(--pL);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:72%}
+.cam-loc{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:28%}
 .cam-player-wrap{position:relative;width:100%;aspect-ratio:16/9;background:#000;display:flex;align-items:center;justify-content:center}
 .cam-video{width:100%;height:100%;object-fit:cover}
 .cam-overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.4);z-index:10;pointer-events:auto}
@@ -2890,40 +2890,49 @@ let _hlsInstances = []
 function destroyHls() {
   _hlsInstances.forEach(function(h) { try { h.destroy() } catch(e) {} })
   _hlsInstances = []
+  document.querySelectorAll('video.cam-video').forEach(function(v) {
+    try { v.pause(); v.removeAttribute('src'); v.load() } catch(e) {}
+  })
 }
 
 async function abrirModuloCamara() {
+  sfxTap()
   var mb = document.getElementById('modulo-body')
   var mp = document.getElementById('modulo-panel')
-  document.getElementById('modulo-titulo').textContent = 'MIS CAMARAS'
-  mb.innerHTML = '<div style="text-align:center;padding:20px;color:var(--muted);font-size:12px">Cargando...</div>'
+  document.getElementById('modulo-titulo').textContent = 'Mis Cámaras'
+  mb.innerHTML = '<div class="mod-card" style="text-align:center;padding:28px;color:var(--text2);font-size:16px">Cargando cámaras desde LimenEyes...</div>'
   mp.classList.add('show')
   destroyHls()
 
   try {
-    var hdr = { Authorization: 'Bearer ' + (getToken() || '') }
+    var token = getToken() || ''
+    var hdr = { Authorization: 'Bearer ' + token }
     var r = await fetch(API_BASE + '/api/camaras', { headers: hdr })
     var cams = await r.json()
 
-    if (!cams.length) {
-      mb.innerHTML = '<div style="text-align:center;padding:32px;color:var(--muted);font-size:13px">Sin camaras asignadas</div>'
+    if (!Array.isArray(cams) || !cams.length) {
+      mb.innerHTML = '<div class="mod-card" style="text-align:center;padding:32px;color:var(--text2);font-size:16px">Sin cámaras asignadas</div>'
       return
     }
 
+    var esc = function(s) { return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;') }
     window._camData = {}
     cams.forEach(function(c) { window._camData[c.id] = c })
     mb.innerHTML = '<div class="cam-grid">' + cams.map(function(c) {
+      var thumbUrl = API_BASE + '/api/camaras/' + c.id + '/thumb.jpg?token=' + encodeURIComponent(token)
       return '<div class="cam-card" id="cam-' + c.id + '">' +
         '<div class="cam-header">' +
-          '<span class="cam-name">' + c.nombre + '</span>' +
-          '<span class="cam-loc">' + (c.ubicacion || '') + '</span>' +
+          '<span class="cam-name">' + esc(c.nombre) + '</span>' +
+          '<span class="cam-loc">' + esc(c.ubicacion || (c.canal ? 'Canal ' + c.canal : '')) + '</span>' +
         '</div>' +
         '<div class="cam-player-wrap">' +
-          '<div id="vid-wrap-' + c.id + '" style="width:100%;height:100%;background:#000"></div>' +
+          '<div id="vid-wrap-' + c.id + '" style="width:100%;height:100%;background:#000;position:relative">' +
+            '<img src="' + thumbUrl + '" style="width:100%;height:100%;object-fit:cover;opacity:.75" onerror="this.style.display=\'none\'" alt="">' +
+          '</div>' +
           '<div class="cam-overlay" id="ovl-' + c.id + '">' +
-            '<button class="cam-play-btn" onclick="playCamera(' + c.id + ')">' +
-              '<span style="font-size:28px">▶</span><br>' +
-              '<span style="font-size:11px;opacity:.8">Ver en vivo</span>' +
+            '<button class="cam-play-btn" onclick="sfxTap();playCamera(' + c.id + ')" style="display:flex;align-items:center;gap:8px;padding:10px 18px;font-size:14px;font-weight:700">' +
+              '<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 3 20 12 6 21 6 3"/></svg>' +
+              '<span>Ver en vivo</span>' +
             '</button>' +
           '</div>' +
         '</div>' +
@@ -2931,32 +2940,28 @@ async function abrirModuloCamara() {
     }).join('') + '</div>'
 
   } catch(e) {
-    mb.innerHTML = '<div style="text-align:center;padding:32px;color:var(--red);font-size:12px">Error: ' + e.message + '</div>'
+    mb.innerHTML = '<div class="mod-card" style="text-align:center;padding:32px;color:var(--red);font-size:15px">Error cargando cámaras: ' + e.message + '</div>'
   }
 }
 
 async function playCamera(camId) {
   var c = (window._camData && window._camData[camId]) || {}
-  var sn = c.sn || ''
-  var canal = c.canal || 0
-  var devPass = c.password || ''
-  var devUser = c.usuario || 'admin'
   var ovl = document.getElementById('ovl-' + camId)
-  if (ovl) ovl.innerHTML = '<div style="color:var(--muted);font-size:11px;padding:8px">Conectando...</div>'
+  if (ovl) {
+    ovl.style.display = 'flex'
+    ovl.innerHTML = '<div style="display:flex;align-items:center;gap:10px;color:var(--pL);font-size:14px;font-weight:700;padding:10px 16px;background:rgba(8,11,20,.85)"><span class="lima-rings"><span></span><span></span><span></span></span><span>Conectando...</span></div>'
+  }
 
   try {
-    var hdr = { Authorization: 'Bearer ' + (getToken() || '') }
+    var token = getToken() || ''
+    var hdr = { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' }
     var r = await fetch(API_BASE + '/api/camaras/' + camId + '/hls', {
       method: 'POST',
-      headers: Object.assign({}, hdr, { 'Content-Type': 'application/json' }),
-      body: JSON.stringify({ sn: sn, canal: canal, password: devPass, usuario: devUser })
+      headers: hdr,
+      body: JSON.stringify({ subtype: 1 })
     })
-    var d = await r.json()
-    if (!d.ok) throw new Error(d.error || 'Sin URL')
-
-    if (!d.hls_url) throw new Error('URL HLS no disponible')
-    var hlsUrl = API_BASE + d.hls_url
-    var token = getToken() || ''
+    var d = await r.json().catch(function() { return {} })
+    if (!r.ok || !d.ok) throw new Error(d.error || 'No se pudo conectar la cámara')
 
     var wrap = document.getElementById('vid-wrap-' + camId)
     if (wrap) wrap.innerHTML = ''
@@ -2964,9 +2969,28 @@ async function playCamera(camId) {
     vid.id = 'vid-' + camId
     vid.className = 'cam-video'
     vid.setAttribute('playsinline', '')
-    vid.setAttribute('muted', '')
+    vid.setAttribute('autoplay', '')
+    vid.setAttribute('controls', '')
+    vid.muted = true
     if (wrap) wrap.appendChild(vid)
 
+    if (d.mp4_url) {
+      var mp4Url = API_BASE + d.mp4_url + '?token=' + encodeURIComponent(token)
+      vid.src = mp4Url
+      vid.onplaying = function() { if (ovl) ovl.style.display = 'none' }
+      vid.onerror = function() {
+        if (ovl) {
+          ovl.style.display = 'flex'
+          ovl.innerHTML = '<button class="cam-play-btn" onclick="sfxTap();playCamera(' + camId + ')" style="font-size:13px;padding:10px 16px;color:var(--red)">Reintentar conexión</button>'
+        }
+      }
+      if (ovl) setTimeout(function() { if (vid.readyState >= 2) ovl.style.display = 'none' }, 2500)
+      vid.play().catch(function() {})
+      return
+    }
+
+    if (!d.hls_url) throw new Error('Stream no disponible')
+    var hlsUrl = API_BASE + d.hls_url + '?token=' + encodeURIComponent(token)
     if (ovl) ovl.style.display = 'none'
 
     if (window.Hls && Hls.isSupported()) {
@@ -2980,7 +3004,7 @@ async function playCamera(camId) {
       hls.on(Hls.Events.ERROR, function(ev, data) {
         if (data.fatal && ovl) {
           ovl.style.display = 'flex'
-          ovl.innerHTML = '<div style="color:var(--red);font-size:11px;padding:8px">Error de stream</div>'
+          ovl.innerHTML = '<button class="cam-play-btn" onclick="sfxTap();playCamera(' + camId + ')" style="font-size:13px;padding:10px 16px;color:var(--red)">Reintentar</button>'
         }
       })
       _hlsInstances.push(hls)

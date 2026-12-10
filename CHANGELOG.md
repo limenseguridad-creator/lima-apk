@@ -1,5 +1,11 @@
 # Changelog — Limen One
 
+## Build 69 — 2026-12-09
+### Fix Cámaras: Streaming unificado desde LimenEyes (fMP4 H.264 nativo + miniaturas + túnel P2P único)
+- `POST /api/camaras/:id/hls` en `limen-ai` ahora delega directo a **LimenEyes** (`subtype: 1`, `web: true` con transcodificación H.264 automática en `go2rtc` y túnel P2P único compartido, evitando peleas de sesión y pantallas negras por H.265).
+- Nuevos endpoints `GET /api/camaras/mp4/:stream` (streaming fMP4 nativo para `<video>` en Android WebView con < 1 s de latencia) y `GET /api/camaras/:id/thumb.jpg` (miniaturas previas de LimenEyes).
+- Tarjetas de **Mis Cámaras** en **Limen One** ampliadas a 1 columna 16:9 con marco cerrado a 45°, miniatura previa, spinner oficial de 3 anillos y controles nativos con pantalla completa.
+
 ## Build 68 — 2026-12-09
 ### UI: Modal propio Limen One (cero `prompt()` / `alert()` de Android) + limpieza final de emojis y badge 45°
 - Eliminados todos los cuadros nativos grises de Android (`prompt()` / `alert()`) y reemplazados por el nuevo **modal propio Limen One (`#limen-modal`)** con marco cerrado a 45°, tipografía `Michroma` + `Exo 2` y paleta oficial `:root`.
