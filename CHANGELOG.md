@@ -1,5 +1,12 @@
 # Changelog — Limen One
 
+## Build 72 — 2026-12-09
+### Feature: Video-verificación de Disparos de Alarma (Vinculación Zona ↔ Cámara en Limen One + Bunker Dome + Push FCM desde JANO)
+- **Disparo en tiempo real (JANO → `limen-ai` → FCM Push):** cuando se dispara cualquier zona (Contact-ID `100–159`), JANO notifica al instante a `limen-ai`, que consulta `zona_camara_map`, registra la alerta en el **Hexágono de Alertas** y dispara un **push FCM nativo** con la cámara asociada lista para abrir en vivo en 1 toque.
+- **Punto de vinculación doble:**
+  - En **Bunker Dome** (*Plataformas → Notificaciones → Vinculación Zona de Alarma ↔ Cámara*): el administrador vincula cada zona de cualquier cliente con su cámara de LimenEyes.
+  - En **Limen One** (*Mi Alarma → Nombres*): selector directo de cámara por zona (`Z1–Z8` y zonas nombradas) + botón rápido **`Ver`** junto a zonas abiertas/en alarma vinculadas.
+
 ## Build 71 — 2026-12-09
 ### Feature: Notificaciones Push nativas Android (FCM HTTP v1 estilo IMOU — app cerrada / pantalla apagada)
 - Integrado `@capacitor/push-notifications` + `google-services.json` (`limen-eyes` / `com.limenseguridad.lima`) + permiso `POST_NOTIFICATIONS` (Android 13+) y canal de alta prioridad `limen_alertas` (`IMPORTANCE_MAX` con sonido, vibración y foto adjunta).

@@ -1200,14 +1200,18 @@ async function abrirModuloAlarma(forceLive = false, silent = false) {
   try {
     const hdr = { Authorization: 'Bearer ' + (getToken() || '') }
     const panelUrl = API_BASE + '/api/modulo/alarma/panel' + (forceLive ? '?force=1' : '')
-    const [r, rp, rb] = await Promise.all([
+    const [r, rp, rb, rz] = await Promise.all([
       fetch(API_BASE + '/api/modulo/alarma', { headers: hdr }).catch(() => null),
       fetch(panelUrl, { headers: hdr }).catch(() => null),
-      fetch(API_BASE + '/api/modulo/alarma/bridge', { headers: hdr }).catch(() => null)
+      fetch(API_BASE + '/api/modulo/alarma/bridge', { headers: hdr }).catch(() => null),
+      fetch(API_BASE + '/api/modulo/alarma/zona-camaras', { headers: hdr }).catch(() => null)
     ])
     const d  = (r && r.ok)  ? await r.json()  : { ok: false, eventos: [] }
     const pn = (rp && rp.ok) ? await rp.json() : { ok: false, online: false }
     const br = (rb && rb.ok) ? await rb.json() : { online: false, panel_estado: 'desconocido' }
+    const zc = (rz && rz.ok) ? await rz.json() : { ok: false, map: {}, camaras: [] }
+    window._ultimaZonaCamMap = zc.map || {}
+    window._ultimaZonaCamLista = zc.camaras || []
 
     if (!d.ok && !pn.ok) {
       document.getElementById('modulo-body').innerHTML = `<div class="mod-error">${d.error || pn.error || 'Sin datos de alarma'}</div>`
@@ -1314,12 +1318,16 @@ async function abrirModuloAlarma(forceLive = false, silent = false) {
       window._ultimaZonasBypass = pn.zonas_bypass || []
       const nombres = window._ultimaZonasNombres
       const nom = z => nombres[String(z)] ? `Zona ${z} — ${nombres[String(z)]}` : `Zona ${z}`
+      const camMap = window._ultimaZonaCamMap || {}
+      const verBtn = z => camMap[String(z)]
+        ? `<button class="mod-btn secondary compact" style="margin-left:auto;min-height:34px;padding:4px 10px;font-size:12px" onclick="verCamaraDesdeAlerta(${Number(camMap[String(z)])})">${bdIcon('eye',14)} Ver</button>`
+        : ''
       const lineas = []
       for (const z of (pn.zonas_alarma || [])) {
-        lineas.push(`<div class="zona-line alarma">${bdIcon('alert',16)} <strong>${nom(z)}</strong> <span style="opacity:.85">(Alarma)</span></div>`)
+        lineas.push(`<div class="zona-line alarma">${bdIcon('alert',16)} <strong>${nom(z)}</strong> <span style="opacity:.85">(Alarma)</span>${verBtn(z)}</div>`)
       }
       for (const z of (pn.zonas_abiertas || [])) {
-        lineas.push(`<div class="zona-line abierta">${bdIcon('alert',16)} <strong>${nom(z)}</strong> <span style="opacity:.85">(Abierta)</span></div>`)
+        lineas.push(`<div class="zona-line abierta">${bdIcon('alert',16)} <strong>${nom(z)}</strong> <span style="opacity:.85">(Abierta)</span>${verBtn(z)}</div>`)
       }
       for (const z of (pn.zonas_bypass || [])) {
         lineas.push(`<div class="zona-line bypass">${bdIcon('ban',16)} <strong>${nom(z)}</strong> <span style="opacity:.85">(Anulada)</span></div>`)
@@ -1459,12 +1467,27 @@ function abrirEditorZonas() {
   if (!box) return
   if (box.style.display === 'block') { box.style.display = 'none'; return }
   const nombres = window._ultimaZonasNombres || {}
+  const camMap = window._ultimaZonaCamMap || {}
+  const cams = window._ultimaZonaCamLista || []
+  const zSet = new Set([1,2,3,4,5,6,7,8])
+  Object.keys(nombres).forEach(k => { const n = Number(k); if (n >= 1 && n <= 48) zSet.add(n) })
+  Object.keys(camMap).forEach(k => { const n = Number(k); if (n >= 1 && n <= 48) zSet.add(n) })
+  const zonasList = Array.from(zSet).sort((a,b) => a - b)
+  const esc = s => String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')
+  const camOpts = (selId) => '<option value="0">— Sin cámara —</option>' + cams.map(c =>
+    `<option value="${c.id}" ${Number(selId)===Number(c.id)?'selected':''}>${esc(c.nombre)}${c.canal?' (CH '+c.canal+')':''}</option>`
+  ).join('')
   let rows = ''
-  for (let z = 1; z <= 8; z++) {
-    const val = (nombres[String(z)] || '').replace(/"/g, '&quot;')
-    rows += `<div style="display:flex;align-items:center;gap:8px;margin-bottom:8px">
-      <span style="width:32px;font-size:13px;font-weight:700;color:var(--pL)">Z${z}</span>
-      <input id="zn-in-${z}" type="text" maxlength="40" value="${val}" placeholder="Nombre zona ${z}" class="lm-input" style="padding:9px 12px;font-size:14px">
+  for (const z of zonasList) {
+    const val = esc(nombres[String(z)] || '')
+    rows += `<div style="display:flex;flex-direction:column;gap:5px;margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid var(--border)">
+      <div style="display:flex;align-items:center;gap:8px">
+        <span style="width:34px;font-size:13px;font-weight:700;color:var(--pL)">Z${z}</span>
+        <input id="zn-in-${z}" data-zona="${z}" type="text" maxlength="40" value="${val}" placeholder="Nombre zona ${z}" class="lm-input zn-name-in" style="padding:8px 12px;font-size:14px">
+      </div>
+      ${cams.length ? `<div style="display:flex;align-items:center;gap:8px;padding-left:42px">
+        <select id="zn-cam-${z}" data-zona="${z}" class="lm-input zn-cam-sel" style="padding:7px 10px;font-size:13px;background:var(--bg3);color:var(--text)">${camOpts(camMap[String(z)] || 0)}</select>
+      </div>` : ''}
     </div>`
   }
   box.innerHTML = `${rows}
@@ -1507,29 +1530,35 @@ function confirmarZonaExtra() {
 
 async function guardarNombresZonas() {
   const zonas = Object.assign({}, window._ultimaZonasNombres || {})
-  for (let z = 1; z <= 8; z++) {
-    const el = document.getElementById('zn-in-' + z)
-    if (el) {
-      const v = el.value.trim()
-      if (v) zonas[String(z)] = v
-      else delete zonas[String(z)]
-    }
-  }
+  document.querySelectorAll('.zn-name-in').forEach(el => {
+    const z = el.dataset.zona
+    if (!z) return
+    const v = el.value.trim()
+    if (v) zonas[String(z)] = v
+    else delete zonas[String(z)]
+  })
+  const camMap = Object.assign({}, window._ultimaZonaCamMap || {})
+  document.querySelectorAll('.zn-cam-sel').forEach(el => {
+    const z = el.dataset.zona
+    if (!z) return
+    camMap[String(z)] = Number(el.value || 0)
+  })
   _setAlarmaBusy(true, 'Guardando zonas...')
   try {
-    const r = await fetch(API_BASE + '/api/modulo/alarma/zonas', {
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + (getToken() || '') },
-      body: JSON.stringify({ zonas })
-    })
+    const hdr = { 'Content-Type': 'application/json', Authorization: 'Bearer ' + (getToken() || '') }
+    const [r, rc] = await Promise.all([
+      fetch(API_BASE + '/api/modulo/alarma/zonas', { method: 'PUT', headers: hdr, body: JSON.stringify({ zonas }) }),
+      fetch(API_BASE + '/api/modulo/alarma/zona-camaras', { method: 'PUT', headers: hdr, body: JSON.stringify({ map: camMap }) }).catch(() => null)
+    ])
     const d = await r.json()
     if (!d.ok) { mostrarAlertaLimen('Error', d.error || 'Error guardando zonas', 'err'); _setAlarmaBusy(false); return }
     window._ultimaZonasNombres = d.zonas_nombres || zonas
+    window._ultimaZonaCamMap = camMap
     beepOk()
-    toast('Nombres de zonas guardados', 'ok')
+    toast('Zonas y cámaras vinculadas guardadas', 'ok')
     abrirModuloAlarma(true, true)
   } catch {
-    mostrarAlertaLimen('Sin conexión', 'No se pudieron guardar los nombres de zonas.', 'err')
+    mostrarAlertaLimen('Sin conexión', 'No se pudieron guardar los cambios.', 'err')
     _setAlarmaBusy(false)
   }
 }
