@@ -1,5 +1,11 @@
 # Changelog — Limen One
 
+## Build 75 — 2026-12-10
+### Polish: Logo hexagonal oficial LIMEN en Banner Hero y Login + Degradado negro→violeta + Barrido tipo bruma cada 5s
+- Incorporado el logo oficial hexagonal de **Limen Seguridad** (`www/img/limen_logo_hex.jpg`) en el banner superior y pantalla de login con `mix-blend-mode: screen` y flotación suave.
+- Degradado continuo desde negro profundo a la izquierda hacia violeta oficial LIMEN (`#4338ca`/`#818cf8`) a la derecha.
+- Animación de barrido tenue tipo bruma (`blur(6px)`) de izquierda a derecha cada 5 segundos sobre el banner superior.
+
 ## Build 74 — 2026-12-10
 ### UI & Features: Banner LIMEN violeta neón flotante + Estados por módulo + 4 Hexágonos Limen Tracer en GPS + Barrido láser de estado + Más controles + Fix header `⚙️`
 - **Header limpio:** eliminados hora y badge redundantes para que `LIMEN ONE` + `[Hexágono Alertas]` `[Campana]` `[⚙️ Configuración]` entren holgados en todas las pantallas.
