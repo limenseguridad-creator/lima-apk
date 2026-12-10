@@ -9,3 +9,4 @@ Seguir siempre el Sistema de Diseño LIMEN:
 - **Paleta:** estrictamente `:root` (`#080b14`, `#0f1520`, `#141c2e`, `#818cf8`, `#4338ca`, `#a5b4fc`, `#ef4444`, `#22c55e`, `#f59e0b`, `#06b6d4`).
 - **Íconos:** Lucide SVG (`stroke-width: 2`), cero emojis genéricos.
 - **Accesibilidad:** tipografía grande, teclas PIN instantáneas (`onpointerdown`) y sonidos piezo agudos.
+- **Compilación:** NUNCA hacer `git push` ni disparar compilación automática sin preguntar primero al usuario si quiere agregar o modificar algo más.

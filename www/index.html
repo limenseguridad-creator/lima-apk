@@ -22,7 +22,7 @@
   --red:#ef4444;--green:#22c55e;--orange:#f59e0b;--cyan:#06b6d4;
   --text:#f1f5f9;--text2:#cbd5e1;--muted:#64748b;
   --safe-t:env(safe-area-inset-top,0px);--safe-b:env(safe-area-inset-bottom,0px);
-  --hdr-h:calc(var(--safe-t) + 60px);--chat-h:calc(var(--safe-b) + 10px);
+  --hdr-h:calc(var(--safe-t) + 72px);--chat-h:calc(var(--safe-b) + 10px);
   --font-display:'Michroma','Exo 2',sans-serif;
   --font-ui:'Exo 2','Segoe UI',system-ui,sans-serif;
   --cut-lg:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,14px 100%,0 calc(100% - 14px));
@@ -342,7 +342,33 @@ body.st-panico    .sc-ico svg{stroke:var(--orange)}
 /* ═══ SISTEMA DE DISEÑO PERPETUO LIMEN ONE (Michroma + Exo 2 + Marco Cerrado 45°) ═══ */
 .login-name,#hdr-name,.sc-value,#modulo-titulo,#pin-title{font-family:var(--font-display)}
 .login-name{font-size:24px;letter-spacing:5px}
-#hdr-name{font-size:15px;letter-spacing:3px}
+#hdr-name{font-size:13px;letter-spacing:2px;white-space:nowrap}
+#main-wrap{padding:18px 14px 20px}
+/* MODO CLARO OFICIAL LIMEN (mantiene paleta violeta y marcos cerrados a 45°) */
+body.theme-light{
+  --bg:#eef2f9;--bg2:#ffffff;--bg3:#e2e8f4;
+  --border:rgba(67,56,202,.18);--border2:rgba(67,56,202,.35);
+  --p:#4f46e5;--pD:#3730a3;--pL:#4338ca;
+  --text:#0f172a;--text2:#334155;--muted:#64748b;
+}
+body.theme-light.st-armado .status-card-main{--cut-fill:#fef2f2}
+body.theme-light.st-desarmado .status-card-main{--cut-fill:#f0fdf4}
+body.theme-light.st-panico .status-card-main{--cut-fill:#fffbeb}
+body.theme-light .tile-panico{--cut-fill:#fef2f2}
+body.theme-light .mod-estado-badge.armado,body.theme-light .alarma-status.arm{--cut-fill:#fee2e2}
+body.theme-light .mod-estado-badge.desarmado,body.theme-light .alarma-status.des{--cut-fill:#dcfce7}
+body.theme-light .mod-btn.danger{--cut-fill:#fee2e2;color:#b91c1c}
+body.theme-light .mod-btn.success{--cut-fill:#dcfce7;color:#15803d}
+body.theme-light #mod-panel,body.theme-light #modulo-panel{background:rgba(238,242,249,.98)}
+.cfg-sec-lbl{font-family:var(--font-display);font-size:11px;letter-spacing:2px;color:var(--pL);text-transform:uppercase;margin-top:8px}
+.cfg-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;position:relative;isolation:isolate;clip-path:var(--cut-sm);background:rgba(129,140,248,.3)}
+.cfg-row::before{content:'';position:absolute;inset:1.5px;z-index:-1;background:var(--bg2);clip-path:var(--cut-sm-in);pointer-events:none}
+.cfg-row-title{font-size:15px;font-weight:700;color:var(--text)}
+.cfg-row-sub{font-size:12px;color:var(--muted);margin-top:2px}
+.mod-item{position:relative;border:none!important;border-radius:0!important;clip-path:var(--cut-sm);background:rgba(129,140,248,.28)!important;isolation:isolate}
+.mod-item::before{content:'';position:absolute;inset:1.5px;z-index:-1;background:var(--bg2);clip-path:var(--cut-sm-in);pointer-events:none}
+#mod-close{position:relative;border:none!important;border-radius:0!important;clip-path:var(--cut-sm);background:rgba(129,140,248,.38)!important;isolation:isolate;color:var(--text)}
+#mod-close::before{content:'';position:absolute;inset:1.5px;z-index:-1;background:var(--bg3);clip-path:var(--cut-sm-in);pointer-events:none}
 .sc-value{font-size:21px;letter-spacing:1.4px}
 .login-logo{border-radius:0;clip-path:var(--cut-lg)}
 
@@ -596,15 +622,55 @@ body.st-panico .sc-ico{--cut-border:rgba(245,158,11,.6);--cut-fill:#241c0d}
   <button id="pin-cancel" onclick="cerrarPin()">Cancelar</button>
 </div>
 
-<!-- MODULOS -->
+<!-- CONFIGURACION Y MODULOS -->
 <div id="mod-panel">
-  <div style="font-size:11px;letter-spacing:3px;color:var(--muted);text-transform:uppercase">M&oacute;dulos habilitados</div>
-  <div style="font-size:17px;font-weight:700;color:var(--pL)" id="mod-cliente">&mdash;</div>
+  <div style="display:flex;align-items:center;justify-content:space-between;gap:10px">
+    <div>
+      <div class="cfg-sec-lbl" style="margin:0" data-i18n="cfg_title">Configuraci&oacute;n</div>
+      <div style="font-size:17px;font-weight:700;color:var(--text);margin-top:3px" id="mod-cliente">&mdash;</div>
+    </div>
+    <button id="mod-close" style="margin:0;padding:10px 16px" onclick="sfxTap();document.getElementById('mod-panel').classList.remove('show')">&times;</button>
+  </div>
+
+  <div class="cfg-sec-lbl" data-i18n="cfg_prefs">Preferencias</div>
+  <div class="cfg-row">
+    <div>
+      <div class="cfg-row-title" data-i18n="cfg_theme">Apariencia</div>
+      <div class="cfg-row-sub" id="cfg-theme-lbl">Modo Oscuro (Oficial LIMEN)</div>
+    </div>
+    <button class="mod-btn secondary compact" id="btn-theme-toggle" onclick="sfxTap();toggleTemaLimen()">Claro</button>
+  </div>
+  <div class="cfg-row">
+    <div>
+      <div class="cfg-row-title" data-i18n="cfg_lang">Idioma</div>
+      <div class="cfg-row-sub">Espa&ntilde;ol / English / Portugu&ecirc;s</div>
+    </div>
+    <select id="cfg-lang-sel" class="lm-input" style="width:auto;min-width:128px;padding:8px 10px;font-size:13px" onchange="sfxTap();cambiarIdiomaLimen(this.value)">
+      <option value="es">Espa&ntilde;ol</option>
+      <option value="en">English</option>
+      <option value="pt">Portugu&ecirc;s</option>
+    </select>
+  </div>
+  <div class="cfg-row">
+    <div>
+      <div class="cfg-row-title" data-i18n="cfg_notif">Notificaciones y Alertas Push</div>
+      <div class="cfg-row-sub" id="cfg-notif-lbl">Habilitadas (sonido y alertas en vivo)</div>
+    </div>
+    <button class="mod-btn secondary compact" id="btn-notif-toggle" onclick="sfxTap();toggleNotifLimen()">Activas</button>
+  </div>
+
+  <div class="cfg-sec-lbl" data-i18n="cfg_mods">M&oacute;dulos habilitados</div>
   <div class="mod-list" id="mod-list"></div>
-  <button class="mod-btn secondary" onclick="verificarActualizacionOTA(true)" style="margin-top:4px">Buscar actualizaci&oacute;n (v__BUILD_NUMBER__)</button>
-  <button class="mod-btn secondary" onclick="mostrarCambiarPassword()" style="margin-top:4px">Cambiar contrase&ntilde;a</button>
-  <button class="mod-btn secondary" onclick="logout()" style="margin-top:4px;border-color:rgba(239,68,68,.35);color:rgba(239,68,68,.9)">Cerrar sesi&oacute;n</button>
-  <button id="mod-close" onclick="document.getElementById('mod-panel').classList.remove('show')">Cerrar</button>
+
+  <div class="cfg-sec-lbl" data-i18n="cfg_info">Ayuda, Privacidad y Legal</div>
+  <button class="mod-btn secondary" onclick="sfxTap();mostrarAyudaReadme()" data-i18n="cfg_help">Ayuda y Gu&iacute;a de Uso (README)</button>
+  <button class="mod-btn secondary" onclick="sfxTap();mostrarDiscrecion()" data-i18n="cfg_privacy">Privacidad y Pedido de Discreci&oacute;n</button>
+  <button class="mod-btn secondary" onclick="sfxTap();mostrarLegales()" data-i18n="cfg_legal">Aviso Legal y No Copia</button>
+
+  <div class="cfg-sec-lbl" data-i18n="cfg_account">Cuenta y Sistema</div>
+  <button class="mod-btn secondary" onclick="verificarActualizacionOTA(true)">Buscar actualizaci&oacute;n (v__BUILD_NUMBER__)</button>
+  <button class="mod-btn secondary" onclick="mostrarCambiarPassword()" data-i18n="cfg_pass">Cambiar contrase&ntilde;a</button>
+  <button class="mod-btn danger" onclick="logout()" data-i18n="cfg_logout">Cerrar sesi&oacute;n</button>
 </div>
 
 <!-- PANEL MODULO -->
@@ -999,7 +1065,7 @@ async function confirmarCambioPass() {
 function mostrarModulos() {
   const mods = getMods()
   const u    = getUsuario()
-  document.getElementById('mod-cliente').textContent = u?.nombre || '—'
+  document.getElementById('mod-cliente').textContent = u?.nombre || u?.email || '—'
   document.getElementById('mod-list').innerHTML = ALL_MODS.map(m => {
     const on = mods.includes(m.id)
     return `<div class="mod-item">
@@ -1008,8 +1074,132 @@ function mostrarModulos() {
       <div class="mod-badge ${on?'on':'off'}">${on?'ACTIVO':'INACTIVO'}</div>
     </div>`
   }).join('')
+  sincronizarUIConfig()
   document.getElementById('mod-panel').classList.add('show')
 }
+
+const LIMEN_I18N = {
+  es: { cfg_title:'Configuración', cfg_prefs:'Preferencias', cfg_theme:'Apariencia', cfg_lang:'Idioma', cfg_notif:'Notificaciones y Alertas Push', cfg_mods:'Módulos habilitados', cfg_info:'Ayuda, Privacidad y Legal', cfg_help:'Ayuda y Guía de Uso (README)', cfg_privacy:'Privacidad y Pedido de Discreción', cfg_legal:'Aviso Legal y No Copia', cfg_account:'Cuenta y Sistema', cfg_pass:'Cambiar contraseña', cfg_logout:'Cerrar sesión', sc_lbl:'Estado del sistema', t_alarma:'Mi Alarma', t_gps:'Mi GPS', t_cam:'Cámaras', t_hogar:'Mi Hogar', t_hist:'Historial', t_panico:'PÁNICO' },
+  en: { cfg_title:'Settings', cfg_prefs:'Preferences', cfg_theme:'Appearance', cfg_lang:'Language', cfg_notif:'Push Notifications & Alerts', cfg_mods:'Enabled Modules', cfg_info:'Help, Privacy & Legal', cfg_help:'Help & User Guide (README)', cfg_privacy:'Privacy & Discretion Request', cfg_legal:'Legal Notice & Copyright', cfg_account:'Account & System', cfg_pass:'Change password', cfg_logout:'Sign out', sc_lbl:'System status', t_alarma:'My Alarm', t_gps:'My GPS', t_cam:'Cameras', t_hogar:'My Home', t_hist:'History', t_panico:'PANIC' },
+  pt: { cfg_title:'Configurações', cfg_prefs:'Preferências', cfg_theme:'Aparência', cfg_lang:'Idioma', cfg_notif:'Notificações e Alertas Push', cfg_mods:'Módulos habilitados', cfg_info:'Ajuda, Privacidade e Legal', cfg_help:'Ajuda e Guia de Uso (README)', cfg_privacy:'Privacidade e Pedido de Discrição', cfg_legal:'Aviso Legal e Direitos Autorais', cfg_account:'Conta e Sistema', cfg_pass:'Alterar senha', cfg_logout:'Sair', sc_lbl:'Estado do sistema', t_alarma:'Meu Alarme', t_gps:'Meu GPS', t_cam:'Câmeras', t_hogar:'Minha Casa', t_hist:'Histórico', t_panico:'PÂNICO' }
+}
+
+function aplicarTemaLimen() {
+  const tema = localStorage.getItem('limen_theme') || 'dark'
+  document.body.classList.toggle('theme-light', tema === 'light')
+  sincronizarUIConfig()
+}
+
+function toggleTemaLimen() {
+  const cur = localStorage.getItem('limen_theme') || 'dark'
+  localStorage.setItem('limen_theme', cur === 'dark' ? 'light' : 'dark')
+  aplicarTemaLimen()
+}
+
+function cambiarIdiomaLimen(lang) {
+  const l = LIMEN_I18N[lang] ? lang : 'es'
+  localStorage.setItem('limen_lang', l)
+  const dict = LIMEN_I18N[l]
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const k = el.getAttribute('data-i18n')
+    if (dict[k]) el.textContent = dict[k]
+  })
+  const mapEl = { 'sbtn-alarma': dict.t_alarma, 'sbtn-gps': dict.t_gps, 'sbtn-camara': dict.t_cam, 'sbtn-hogar': dict.t_hogar, 'sbtn-historial': dict.t_hist, 'sbtn-panico': dict.t_panico }
+  for (const [id, txt] of Object.entries(mapEl)) {
+    const tn = document.querySelector('#' + id + ' .tile-name')
+    if (tn) tn.textContent = txt
+  }
+  const scLbl = document.querySelector('.sc-label')
+  if (scLbl) scLbl.textContent = dict.sc_lbl
+}
+
+function toggleNotifLimen() {
+  const cur = localStorage.getItem('limen_notif_enabled') !== '0'
+  const next = !cur
+  localStorage.setItem('limen_notif_enabled', next ? '1' : '0')
+  if (next && typeof inicializarPushFCM === 'function') {
+    _fcmIniciado = false
+    inicializarPushFCM()
+  }
+  sincronizarUIConfig()
+  toast(next ? 'Notificaciones habilitadas' : 'Alertas en pantalla silenciadas', next ? 'ok' : '')
+}
+
+function sincronizarUIConfig() {
+  const tema = localStorage.getItem('limen_theme') || 'dark'
+  const tLbl = document.getElementById('cfg-theme-lbl')
+  const tBtn = document.getElementById('btn-theme-toggle')
+  if (tLbl) tLbl.textContent = tema === 'light' ? 'Modo Claro activo' : 'Modo Oscuro (Oficial LIMEN)'
+  if (tBtn) tBtn.textContent = tema === 'light' ? 'Oscuro' : 'Claro'
+
+  const lang = localStorage.getItem('limen_lang') || 'es'
+  const lSel = document.getElementById('cfg-lang-sel')
+  if (lSel) lSel.value = lang
+
+  const nOn = localStorage.getItem('limen_notif_enabled') !== '0'
+  const nLbl = document.getElementById('cfg-notif-lbl')
+  const nBtn = document.getElementById('btn-notif-toggle')
+  if (nLbl) nLbl.textContent = nOn ? 'Habilitadas (push, sonido y alertas en vivo)' : 'Silenciadas por el usuario'
+  if (nBtn) nBtn.textContent = nOn ? 'Activas' : 'Pausadas'
+}
+
+function mostrarAyudaReadme() {
+  const m = document.getElementById('limen-modal')
+  const box = document.getElementById('lm-box')
+  if (!m || !box) return
+  box.className = 'lm-box'
+  document.getElementById('lm-title').textContent = 'Guía Rápida · Limen One'
+  document.getElementById('lm-body').innerHTML = `
+    <div style="display:flex;flex-direction:column;gap:10px;font-size:14px;line-height:1.5">
+      <div><strong style="color:var(--pL)">Mi Alarma:</strong> Usá los 4 hexágonos para <b>Activar</b>, <b>Desactivar</b> (teclado PIN grande), modo <b>Noche</b> o <b>Bypass</b> (anular zona abierta).</div>
+      <div><strong style="color:var(--pL)">Alertas (Hexágono superior):</strong> Detecciones de humano/vehículo y disparos de alarma con botón directo para ver la cámara vinculada en vivo.</div>
+      <div><strong style="color:var(--pL)">Notificaciones (Campana superior):</strong> Promociones, novedades y avisos administrativos de Limen Seguridad.</div>
+      <div><strong style="color:var(--pL)">Cámaras y GPS:</strong> Video en vivo desde LimenEyes y ubicación en tiempo real desde LimenGPS.</div>
+      <div style="padding-top:6px;border-top:1px solid var(--border);color:var(--muted);font-size:13px">Versión instalada: <b>Limen One v__BUILD_NUMBER__</b> · Soporte Técnico Limen Seguridad.</div>
+    </div>`
+  document.getElementById('lm-actions').innerHTML = `<button class="mod-btn" style="flex:1" onclick="sfxTap();cerrarLimenModal()">Entendido</button>`
+  m.classList.add('show')
+}
+
+function mostrarDiscrecion() {
+  const m = document.getElementById('limen-modal')
+  const box = document.getElementById('lm-box')
+  if (!m || !box) return
+  box.className = 'lm-box'
+  document.getElementById('lm-title').textContent = 'Privacidad y Discreción'
+  document.getElementById('lm-body').innerHTML = `
+    <div style="display:flex;flex-direction:column;gap:10px;font-size:14px;line-height:1.5">
+      <div><strong>Compromiso de Confidencialidad:</strong> Limen Seguridad protege estrictamente los datos de ubicación GPS, registros de alarma y video en vivo de cada abonado. Las capturas de detección humana se procesan de forma efímera en memoria sin almacenamiento permanente.</div>
+      <div><strong>Pedido de Discreción / Baja de Datos:</strong> Podés solicitar la restricción de visualización, privacidad reforzada o eliminación de tus datos personales en cualquier momento contactando a administración.</div>
+    </div>`
+  document.getElementById('lm-actions').innerHTML = `
+    <button class="mod-btn secondary" style="flex:1" onclick="sfxTap();cerrarLimenModal()">Cerrar</button>
+    <button class="mod-btn" style="flex:1" onclick="sfxTap();abrirUrlExterna('mailto:admin@limenseguridad.com?subject=Pedido%20de%20Discrecion%20-%20Limen%20One')">Solicitar</button>`
+  m.classList.add('show')
+}
+
+function mostrarLegales() {
+  const m = document.getElementById('limen-modal')
+  const box = document.getElementById('lm-box')
+  if (!m || !box) return
+  box.className = 'lm-box'
+  document.getElementById('lm-title').textContent = 'Aviso Legal y No Copia'
+  document.getElementById('lm-body').innerHTML = `
+    <div style="display:flex;flex-direction:column;gap:10px;font-size:14px;line-height:1.5">
+      <div><strong>&copy; 2026 Limen Seguridad. Todos los derechos reservados.</strong></div>
+      <div>El software <b>Limen One</b>, su diseño, arquitectura, logotipos, código fuente e integraciones son propiedad intelectual exclusiva de <b>Limen Seguridad</b>.</div>
+      <div><strong>Prohibición de Copia:</strong> Queda estrictamente prohibida la reproducción total o parcial, distribución no autorizada, descompilación, ingeniería inversa o uso comercial por terceros sin autorización expresa y por escrito de Limen Seguridad.</div>
+    </div>`
+  document.getElementById('lm-actions').innerHTML = `<button class="mod-btn" style="flex:1" onclick="sfxTap();cerrarLimenModal()">Aceptar</button>`
+  m.classList.add('show')
+}
+
+// Aplicar tema e idioma guardados al arrancar
+setTimeout(function() {
+  aplicarTemaLimen()
+  const savedLang = localStorage.getItem('limen_lang')
+  if (savedLang && savedLang !== 'es') cambiarIdiomaLimen(savedLang)
+}, 50)
 
 // ════════════════════════════════════════════════════
 //  AUDIO (sonidos piezoeléctricos agudos estilo teclado de alarma)
@@ -1611,16 +1801,19 @@ async function comandoAlarma(accion, extra = {}) {
 }
 
 // ── MI GPS (con mapa embebido OpenStreetMap sin WebGL + actualización sin parpadeo) ──
-async function abrirModuloGPS(silent = false) {
+let _gpsSelImei = ''
+async function abrirModuloGPS(silent = false, selImei = null) {
+  if (selImei !== null) _gpsSelImei = String(selImei || '')
   const yaMontado = Boolean(document.getElementById('gps-shell'))
   if (!silent || !yaMontado) {
-    _abrirModulo('📍 Mi GPS')
+    _abrirModulo('Mi GPS')
   } else {
     const p = document.getElementById('gps-busy')
     if (p) p.classList.add('show')
   }
   try {
-    const r = await fetch(API_BASE + '/api/modulo/gps', {
+    const qs = _gpsSelImei ? ('?imei=' + encodeURIComponent(_gpsSelImei)) : ''
+    const r = await fetch(API_BASE + '/api/modulo/gps' + qs, {
       headers: { Authorization: 'Bearer ' + (getToken() || '') }
     })
     const d = await r.json()
@@ -1629,37 +1822,61 @@ async function abrirModuloGPS(silent = false) {
       return
     }
     const v = d.dispositivo
-    const online = v.online
+    const lista = Array.isArray(d.dispositivos) ? d.dispositivos : []
+    if (v && v.imei) _gpsSelImei = String(v.imei)
+    const online = Boolean(v.online)
     const hasCoords = Boolean(v.lat && v.lng)
     const lat = Number(v.lat), lng = Number(v.lng), delta = 0.004
     const osmUrl = hasCoords
       ? `https://www.openstreetmap.org/export/embed.html?bbox=${lng-delta},${lat-delta},${lng+delta},${lat+delta}&layer=mapnik&marker=${lat},${lng}`
       : null
     const mapaUrl = hasCoords ? `https://maps.google.com/?q=${lat},${lng}` : null
-    const row = (lbl, val) => val ? `<div class="mod-card-row"><div class="mod-label">${lbl}</div><div style="font-size:13px;color:var(--text)">${val}</div></div>` : ''
+    const esc = s => String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')
+    const row = (lbl, val) => val ? `<div class="mod-card-row"><div class="mod-label">${lbl}</div><div style="font-size:15px;color:var(--text);font-weight:600">${esc(val)}</div></div>` : ''
+
+    let fleetHtml = ''
+    if (lista.length > 1) {
+      const nOnline = lista.filter(x => x.online).length
+      fleetHtml = `<div class="mod-card" style="gap:8px">
+        <div class="mod-card-row">
+          <div class="mod-label" style="margin:0">Flota GPS instalada</div>
+          <div style="font-size:12px;font-weight:700;color:var(--pL)">${nOnline} en l&iacute;nea / ${lista.length} total</div>
+        </div>
+        <select class="lm-input" style="font-size:15px;padding:11px 12px" onchange="sfxTap();abrirModuloGPS(true, this.value)">
+          ${lista.map(item => {
+            const label = [item.nombre || item.patente || item.imei, item.patente && item.nombre ? item.patente : '', item.cliente_nombre || item.empresa_nombre || ''].filter(Boolean).join(' · ')
+            const st = item.online ? '[ON]' : '[OFF]'
+            return `<option value="${esc(item.imei || item.id)}" ${String(item.imei) === String(v.imei) ? 'selected' : ''}>${st} ${esc(label)}</option>`
+          }).join('')}
+        </select>
+      </div>`
+    }
+
     document.getElementById('modulo-body').innerHTML = `
       <div id="gps-shell">
+        ${fleetHtml}
         <div class="mod-card">
           <div class="mod-card-row">
-            <div><div class="mod-label">Dispositivo</div><div class="mod-value">${v.nombre || v.patente || '—'}</div></div>
-            <div style="display:flex;align-items:center;gap:6px">
+            <div><div class="mod-label">Dispositivo</div><div class="mod-value" style="font-size:19px">${esc(v.nombre || v.patente || v.imei || '—')}</div></div>
+            <div style="display:flex;align-items:center;gap:8px">
               <span id="gps-busy" class="alarma-busy-pill">
                 <span class="lima-rings"><span></span><span></span><span></span></span>
               </span>
               <div class="mod-badge ${online ? 'on' : 'off'}">${online ? 'EN LÍNEA' : 'OFFLINE'}</div>
-              <button class="mod-btn secondary" style="width:auto;padding:4px 8px;font-size:11px" onclick="abrirModuloGPS(true)">🔄</button>
+              <button class="mod-btn secondary compact" onclick="sfxTap();abrirModuloGPS(true)" aria-label="Actualizar">${bdIcon('refresh',16)}</button>
             </div>
           </div>
           ${row('Patente', v.patente)}
           ${row('Vehículo', v.marca_vehiculo)}
           ${row('Conductor', v.conductor)}
+          ${row('Cliente / Empresa', v.cliente_nombre || v.empresa_nombre)}
           ${v.velocidad !== undefined ? `<div class="mod-card-row"><div class="mod-label">Velocidad</div><div class="mod-value ${online ? 'online' : 'offline'}">${v.velocidad} km/h</div></div>` : ''}
-          ${v.ultima_vez ? `<div class="mod-card-row"><div class="mod-label">Última actualización</div><div style="font-size:11px;color:var(--muted)">${new Date(v.ultima_vez).toLocaleString('es-AR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}</div></div>` : ''}
+          ${v.ultima_vez ? `<div class="mod-card-row"><div class="mod-label">Última actualización</div><div style="font-size:13px;color:var(--text2)">${new Date(v.ultima_vez).toLocaleString('es-AR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}</div></div>` : ''}
         </div>
         ${osmUrl ? `<div class="mod-card" style="padding:0;overflow:hidden">
-          <iframe src="${osmUrl}" style="width:100%;height:200px;border:0;display:block" loading="lazy"></iframe>
-        </div>` : ''}
-        ${mapaUrl ? `<a href="${mapaUrl}" target="_blank" rel="noopener" style="text-decoration:none"><button class="mod-btn secondary">📍 Abrir en Google Maps</button></a>` : ''}
+          <iframe src="${osmUrl}" style="width:100%;height:230px;border:0;display:block" loading="lazy"></iframe>
+        </div>` : '<div class="mod-card" style="text-align:center;color:var(--muted);font-size:14px">Sin coordenadas GPS registradas aún</div>'}
+        ${mapaUrl ? `<button class="mod-btn secondary" onclick="sfxTap();abrirUrlExterna('${mapaUrl}')">${bdIcon('map-pin',16)} Abrir en Google Maps</button>` : ''}
       </div>
     `
   } catch {
@@ -1670,7 +1887,7 @@ async function abrirModuloGPS(silent = false) {
 
 // ── MI HOGAR ──────────────────────────────────────
 async function abrirModuloHogar() {
-  _abrirModulo('🏠 Mi Hogar')
+  _abrirModulo('Mi Hogar')
   try {
     const r = await fetch(API_BASE + '/api/modulo/hogar', {
       headers: { Authorization: 'Bearer ' + (getToken() || '') }
@@ -2828,6 +3045,7 @@ let _ahuTimer = null
 let _ultimoAlertaNotificado = Number(localStorage.getItem('lima_alert_last_seen') || 0)
 
 function mostrarHeadsUpAlerta(a) {
+  if (localStorage.getItem('limen_notif_enabled') === '0') return
   const el = document.getElementById('alert-heads-up')
   if (!el || !a) return
   const th = document.getElementById('ahu-thumb')

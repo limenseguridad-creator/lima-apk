@@ -1,5 +1,11 @@
 # Changelog — Limen One
 
+## Build 73 — 2026-12-10
+### Feature: Flota GPS Admin + Panel Completo de Configuración (Tema Claro/Oscuro, Idioma, Notificaciones, Ayuda/README, Privacidad/Discreción, Legalidades) + Fix borde superior
+- **Mi GPS (Modo Admin):** selector de **Flota GPS instalada** (`X en línea / Y total`) para cambiar entre todos los vehículos de LimenGPS en 1 toque; limpieza de emojis genéricos por íconos Lucide.
+- **Fix visual header:** `LIMEN ONE` en 1 línea y ajuste de `--hdr-h` (`72px`) para que el borde superior y bisel 45° de `ESTADO DEL SISTEMA` queden 100% visibles.
+- **Configuración (`⚙️`) completa:** Modo Oscuro / Claro persistente, selector de idioma (`Español / English / Português`), habilitación de notificaciones/push, Ayuda y Guía Rápida (`README`), Privacidad y Pedido de Discreción, y Aviso Legal / No Copia (`© 2026 Limen Seguridad`).
+
 ## Build 72 — 2026-12-09
 ### Feature: Video-verificación de Disparos de Alarma (Vinculación Zona ↔ Cámara en Limen One + Bunker Dome + Push FCM desde JANO)
 - **Disparo en tiempo real (JANO → `limen-ai` → FCM Push):** cuando se dispara cualquier zona (Contact-ID `100–159`), JANO notifica al instante a `limen-ai`, que consulta `zona_camara_map`, registra la alerta en el **Hexágono de Alertas** y dispara un **push FCM nativo** con la cámara asociada lista para abrir en vivo en 1 toque.
