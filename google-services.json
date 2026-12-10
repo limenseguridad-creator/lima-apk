@@ -1,0 +1,39 @@
+{
+  "project_info": {
+    "project_number": "970239958936",
+    "project_id": "limen-eyes",
+    "storage_bucket": "limen-eyes.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:970239958936:android:c36653db9eb077827115ed",
+        "android_client_info": {
+          "package_name": "com.limenseguridad.lima"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "970239958936-p16pjtmh7m635f7g4vspolr47n5gqk6l.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDtLm48g7x_jmt4y9HhITiIeFeuafBvWyM"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "970239958936-p16pjtmh7m635f7g4vspolr47n5gqk6l.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

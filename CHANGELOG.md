@@ -1,5 +1,19 @@
 # Changelog — Limen One
 
+## Build 71 — 2026-12-09
+### Feature: Notificaciones Push nativas Android (FCM HTTP v1 estilo IMOU — app cerrada / pantalla apagada)
+- Integrado `@capacitor/push-notifications` + `google-services.json` (`limen-eyes` / `com.limenseguridad.lima`) + permiso `POST_NOTIFICATIONS` (Android 13+) y canal de alta prioridad `limen_alertas` (`IMPORTANCE_MAX` con sonido, vibración y foto adjunta).
+- Registro automático del token FCM del dispositivo en `POST /api/push/register` (`limen-ai`).
+- Al recibir una detección de humano/vehículo/intrusión desde el DVR Dahua (vía LimenEyes `:2525`), `limen-ai` dispara el push FCM HTTP v1 con captura JPEG directo a la barra superior de Android; al tocar la notificación se abre directo la cámara en vivo.
+
+## Build 70 — 2026-12-09
+### Feature: Botón Hexagonal de Alertas y Detecciones en vivo (Humano/Vehículo Dahua SMD Plus) separado de Notificaciones
+- **Separación clara en el header superior:**
+  - **Hexágono ámbar/rojo (`#btn-alert-hdr`):** exclusivo para **Alertas de Seguridad y Detecciones** (humano, vehículo, intrusión desde DVR Dahua vía LimenEyes, con captura JPEG efímera en RAM y botón **Ver cámara en vivo**).
+  - **Campana (`#btn-notif-hdr`):** exclusiva para **Notificaciones** de Bunker Dome (promociones, novedades, avisos de mora).
+- **Banner superior heads-up (`#alert-heads-up`)** con miniatura, sonido de alerta agudo y vibración al detectar un humano/intrusión en vivo.
+- Puente en tiempo real `limeneyes` → `limen-ai` (`POST /api/interna/dvr-alert` + `GET /api/alertas-seguridad`, 0 disco / 0 BD, 30 min en RAM).
+
 ## Build 69 — 2026-12-09
 ### Fix Cámaras: Streaming unificado desde LimenEyes (fMP4 H.264 nativo + miniaturas + túnel P2P único)
 - `POST /api/camaras/:id/hls` en `limen-ai` ahora delega directo a **LimenEyes** (`subtype: 1`, `web: true` con transcodificación H.264 automática en `go2rtc` y túnel P2P único compartido, evitando peleas de sesión y pantallas negras por H.265).

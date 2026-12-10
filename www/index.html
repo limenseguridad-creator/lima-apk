@@ -84,6 +84,19 @@ button,input,textarea,select{font-family:var(--font-ui)}
 #btn-settings,#btn-notif-hdr{background:none;border:1px solid var(--border);color:var(--muted);border-radius:8px;width:36px;height:36px;cursor:pointer;display:flex;align-items:center;justify-content:center;touch-action:manipulation;position:relative}
 #btn-settings:active,#btn-notif-hdr:active{background:var(--bg3)}
 #btn-notif-hdr svg{stroke:var(--pL)}
+#btn-alert-hdr{width:34px;height:38px;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;touch-action:manipulation;position:relative;clip-path:polygon(50% 0%,100% 25%,100% 75%,50% 100%,0% 75%,0% 25%);background:rgba(245,158,11,.65);isolation:isolate}
+#btn-alert-hdr::before{content:'';position:absolute;inset:1.5px;z-index:-1;background:#1a150e;clip-path:polygon(50% 0%,100% 25%,100% 75%,50% 100%,0% 75%,0% 25%);pointer-events:none}
+#btn-alert-hdr svg{stroke:var(--orange)}
+#btn-alert-hdr.has-new{background:var(--red);animation:blink-d .7s infinite alternate}
+#btn-alert-hdr.has-new::before{background:#261016}
+#btn-alert-hdr.has-new svg{stroke:var(--red)}
+#alert-heads-up{position:fixed;top:calc(var(--safe-t) + 10px);left:12px;right:12px;z-index:980;display:none;align-items:center;gap:12px;padding:12px 14px;clip-path:var(--cut-lg);background:var(--red);isolation:isolate;box-shadow:0 12px 32px rgba(0,0,0,.75);cursor:pointer}
+#alert-heads-up::before{content:'';position:absolute;inset:1.5px;z-index:-1;background:#1a0e14;clip-path:var(--cut-lg-in);pointer-events:none}
+#alert-heads-up.show{display:flex;animation:msgIn .22s ease-out}
+.ahu-thumb{width:54px;height:42px;object-fit:cover;clip-path:var(--cut-sm);border:1px solid rgba(239,68,68,.5);flex-shrink:0;background:#000}
+.ahu-info{flex:1;min-width:0}
+.ahu-title{font-family:var(--font-display);font-size:12px;letter-spacing:1.2px;color:var(--red);text-transform:uppercase}
+.ahu-sub{font-size:14px;font-weight:700;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
 #btn-logout{display:none}
 body.st-armado    #estado-dot{background:var(--red);box-shadow:0 0 6px var(--red)}
 body.st-armado    #estado-txt{color:var(--red)}
@@ -479,6 +492,12 @@ body.st-panico .sc-ico{--cut-border:rgba(245,158,11,.6);--cut-fill:#241c0d}
     <div id="hdr-hora">--:--</div>
     <div id="hdr-usuario"></div>
     <div style="position:relative;display:inline-flex">
+      <button id="btn-alert-hdr" onclick="abrirAlertasSeguridad()" aria-label="Alertas de detección">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="M12 8v4"/><path d="M12 16h.01"/></svg>
+      </button>
+      <span id="alert-badge" class="notif-badge">0</span>
+    </div>
+    <div style="position:relative;display:inline-flex">
       <button id="btn-notif-hdr" onclick="abrirNotificaciones()" aria-label="Notificaciones">
         <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
       </button>
@@ -604,6 +623,14 @@ body.st-panico .sc-ico{--cut-border:rgba(245,158,11,.6);--cut-fill:#241c0d}
       <div class="lm-body" id="lm-body"></div>
       <div class="lm-actions" id="lm-actions"></div>
     </div>
+  </div>
+</div>
+
+<div id="alert-heads-up" onclick="abrirAlertasSeguridad()">
+  <img id="ahu-thumb" class="ahu-thumb" src="" alt="" style="display:none">
+  <div class="ahu-info">
+    <div class="ahu-title" id="ahu-title">ALERTA DE DETECCI&Oacute;N</div>
+    <div class="ahu-sub" id="ahu-sub">&mdash;</div>
   </div>
 </div>
 
@@ -2610,6 +2637,9 @@ function iniciar() {
   setInterval(cargarEstado, 30000)
   cargarBadgeNotificaciones()
   setInterval(cargarBadgeNotificaciones, 60000)
+  cargarBadgeAlertas(true)
+  setInterval(function() { cargarBadgeAlertas(false) }, 10000)
+  inicializarPushFCM()
   actualizarBtnMic()
   // Limen One: sin saludo de voz IA ni chat automático
   voipConectar()
@@ -2712,6 +2742,173 @@ function descargarActualizacionOTA() {
   if (!_otaReleaseUrl) return
   toast('Abriendo descarga de nueva versión...', 'ok')
   abrirUrlExterna(_otaReleaseUrl)
+}
+
+let _fcmIniciado = false
+async function inicializarPushFCM() {
+  if (_fcmIniciado) return
+  const PN = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.PushNotifications
+  if (!PN) return
+  _fcmIniciado = true
+  try {
+    if (typeof PN.createChannel === 'function') {
+      await PN.createChannel({
+        id: 'limen_alertas',
+        name: 'Alertas de Seguridad LIMEN',
+        description: 'Detecciones de humano, intrusión y eventos críticos',
+        importance: 5,
+        sound: 'default',
+        vibration: true,
+        visibility: 1
+      }).catch(() => {})
+    }
+    PN.addListener('registration', async function(tok) {
+      if (!tok || !tok.value) return
+      try {
+        await fetch(API_BASE + '/api/push/register', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + (getToken() || '') },
+          body: JSON.stringify({ token: tok.value, platform: 'android' })
+        })
+      } catch {}
+    })
+    PN.addListener('pushNotificationReceived', function(notif) {
+      const data = (notif && notif.data) || {}
+      mostrarHeadsUpAlerta({
+        eventType: data.eventType || (notif && notif.title) || 'Alerta de detección',
+        camName: data.camName || (notif && notif.body) || 'Cámara',
+        channel: Number(data.channel || 1),
+        image: data.image || null,
+        timestamp: new Date().toISOString()
+      })
+      cargarBadgeAlertas(true)
+    })
+    PN.addListener('pushNotificationActionPerformed', function(action) {
+      const data = (action && action.notification && action.notification.data) || {}
+      const cid = Number(data.camId || 0)
+      if (cid > 0) verCamaraDesdeAlerta(cid)
+      else abrirAlertasSeguridad()
+    })
+    let perm = await PN.checkPermissions()
+    if (perm.receive === 'prompt') perm = await PN.requestPermissions()
+    if (perm.receive === 'granted') await PN.register()
+  } catch {}
+}
+
+let _ahuTimer = null
+let _ultimoAlertaNotificado = Number(localStorage.getItem('lima_alert_last_seen') || 0)
+
+function mostrarHeadsUpAlerta(a) {
+  const el = document.getElementById('alert-heads-up')
+  if (!el || !a) return
+  const th = document.getElementById('ahu-thumb')
+  if (th) {
+    if (a.image) { th.src = a.image; th.style.display = 'block' }
+    else { th.style.display = 'none' }
+  }
+  const t = document.getElementById('ahu-title')
+  const s = document.getElementById('ahu-sub')
+  if (t) t.textContent = (a.eventType || 'ALERTA DE DETECCIÓN').toUpperCase()
+  if (s) s.textContent = `${a.camName || ('Canal ' + (a.channel || 1))} · ${a.timestamp ? new Date(a.timestamp).toLocaleTimeString('es-AR',{hour:'2-digit',minute:'2-digit',second:'2-digit'}) : ''}`
+  el.classList.add('show')
+  beepAlarm()
+  _vib([120, 60, 120])
+  clearTimeout(_ahuTimer)
+  _ahuTimer = setTimeout(() => el.classList.remove('show'), 7000)
+}
+
+async function cargarBadgeAlertas(silencioso = false) {
+  try {
+    const tk = getToken()
+    if (!tk) return
+    const r = await fetch(API_BASE + '/api/alertas-seguridad', {
+      headers: { Authorization: 'Bearer ' + tk }
+    })
+    const d = await r.json().catch(() => ({}))
+    const rows = Array.isArray(d.alertas) ? d.alertas : []
+    const lastSeen = Number(localStorage.getItem('lima_alert_last_seen') || 0)
+    const unread = rows.filter(a => Number(a.id) > lastSeen).length
+    const badge = document.getElementById('alert-badge')
+    const btn = document.getElementById('btn-alert-hdr')
+    if (badge) {
+      if (unread > 0) {
+        badge.textContent = unread > 9 ? '9+' : String(unread)
+        badge.classList.add('show')
+        if (btn) btn.classList.add('has-new')
+      } else {
+        badge.classList.remove('show')
+        if (btn) btn.classList.remove('has-new')
+      }
+    }
+    if (!silencioso && rows.length) {
+      const newest = rows[0]
+      if (Number(newest.id) > _ultimoAlertaNotificado) {
+        _ultimoAlertaNotificado = Number(newest.id)
+        mostrarHeadsUpAlerta(newest)
+      }
+    } else if (silencioso && rows.length) {
+      _ultimoAlertaNotificado = Math.max(_ultimoAlertaNotificado, Number(rows[0].id) || 0)
+    }
+  } catch {}
+}
+
+async function verCamaraDesdeAlerta(camId) {
+  sfxTap()
+  await abrirModuloCamara()
+  if (camId) setTimeout(() => { if (typeof playCamera === 'function') playCamera(camId) }, 350)
+}
+
+async function abrirAlertasSeguridad() {
+  sfxTap()
+  document.getElementById('alert-heads-up')?.classList.remove('show')
+  document.getElementById('modulo-titulo').textContent = 'Alertas y Detecciones'
+  document.getElementById('modulo-body').innerHTML = '<div class="mod-card" style="text-align:center;padding:28px;font-size:16px;color:var(--text2)">Cargando alertas recientes...</div>'
+  document.getElementById('modulo-panel').classList.add('show')
+  try {
+    const r = await fetch(API_BASE + '/api/alertas-seguridad', {
+      headers: { Authorization: 'Bearer ' + (getToken() || '') }
+    })
+    const d = await r.json().catch(() => ({}))
+    const rows = Array.isArray(d.alertas) ? d.alertas : []
+    if (rows.length) {
+      const maxId = Math.max.apply(null, rows.map(a => Number(a.id) || 0))
+      if (maxId > 0) {
+        localStorage.setItem('lima_alert_last_seen', String(maxId))
+        _ultimoAlertaNotificado = Math.max(_ultimoAlertaNotificado, maxId)
+      }
+      document.getElementById('alert-badge')?.classList.remove('show')
+      document.getElementById('btn-alert-hdr')?.classList.remove('has-new')
+    }
+    if (!rows.length) {
+      document.getElementById('modulo-body').innerHTML = '<div class="mod-card" style="text-align:center;padding:30px 18px"><div style="font-size:18px;font-weight:700;color:var(--text);margin-bottom:6px">Sin alertas recientes</div><div style="font-size:15px;color:var(--text2)">Acá aparecen en vivo las detecciones de humanos, vehículos e intrusiones de tus cámaras Dahua (últimos 30 min).</div></div>'
+      return
+    }
+    const esc = s => String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')
+    document.getElementById('modulo-body').innerHTML = rows.map(a => {
+      const hora = a.timestamp ? new Date(a.timestamp).toLocaleTimeString('es-AR', { hour:'2-digit', minute:'2-digit', second:'2-digit' }) : ''
+      const tipoCls = a.eventCode === 'human' || a.eventCode === 'ivs' ? 'tipo-mora' : 'tipo-alerta'
+      const imgHtml = a.image
+        ? `<img class="notif-img" src="${esc(a.image)}" alt="" onclick="abrirUrlExterna('${esc(a.image)}')" onerror="this.style.display='none'" loading="lazy">`
+        : ''
+      const verCamBtn = a.camId
+        ? `<button class="mod-btn" style="margin-top:6px;min-height:46px;font-size:14px" onclick="verCamaraDesdeAlerta(${Number(a.camId)})">${bdIcon('eye',16)} Ver cámara en vivo</button>`
+        : ''
+      return `<div class="notif-card ${tipoCls}">
+        ${imgHtml}
+        <div class="notif-inner">
+          <div class="notif-top">
+            <span class="notif-tag">${esc(a.eventType || 'Detección')}</span>
+            <span class="notif-date">${hora}</span>
+          </div>
+          <div class="notif-title">${esc(a.camName || ('Canal ' + a.channel))}</div>
+          <div class="notif-body">Canal ${Number(a.channel || 1)}${a.clienteNombre ? ' · ' + esc(a.clienteNombre) : ''}</div>
+          ${verCamBtn}
+        </div>
+      </div>`
+    }).join('')
+  } catch {
+    document.getElementById('modulo-body').innerHTML = '<div class="mod-card" style="text-align:center;padding:24px;font-size:16px;color:var(--red)">No se pudieron cargar las alertas.</div>'
+  }
 }
 
 async function cargarBadgeNotificaciones() {

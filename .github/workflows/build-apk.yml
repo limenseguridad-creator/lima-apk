@@ -41,12 +41,19 @@ jobs:
       - name: Add Android platform
         run: npx cap add android || npx cap add android || npx cap add android
 
+      - name: Copy google-services.json for FCM
+        run: |
+          if [ -f google-services.json ]; then
+            cp google-services.json android/app/google-services.json
+          fi
+
       - name: Sync web files
         run: npx cap sync android
 
       - name: Add permissions to manifest
         run: |
           MANIFEST=android/app/src/main/AndroidManifest.xml
+          grep -q 'POST_NOTIFICATIONS' $MANIFEST || sed -i 's|<application|<uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>\n    <application|' $MANIFEST
           grep -q 'RECORD_AUDIO' $MANIFEST || sed -i 's|<application|<uses-permission android:name="android.permission.RECORD_AUDIO"/>\n    <application|' $MANIFEST
           grep -q 'MODIFY_AUDIO_SETTINGS' $MANIFEST || sed -i 's|<application|<uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS"/>\n    <application|' $MANIFEST
           grep -q 'INTERNET' $MANIFEST || sed -i 's|<application|<uses-permission android:name="android.permission.INTERNET"/>\n    <application|' $MANIFEST
