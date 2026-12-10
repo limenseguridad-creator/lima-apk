@@ -1,5 +1,14 @@
 # Changelog — Limen One
 
+## Build 74 — 2026-12-10
+### UI & Features: Banner LIMEN violeta neón flotante + Estados por módulo + 4 Hexágonos Limen Tracer en GPS + Barrido láser de estado + Más controles + Fix header `⚙️`
+- **Header limpio:** eliminados hora y badge redundantes para que `LIMEN ONE` + `[Hexágono Alertas]` `[Campana]` `[⚙️ Configuración]` entren holgados en todas las pantallas.
+- **Banner Hero LIMEN:** hexágono violeta neón flotando suave con halo de latido (`SISTEMAS LIMEN · En línea`, vira a rojo en pánico/emergencia).
+- **Estado propio en cada módulo:** badges independientes en **Mi Alarma** (`ARMADO/DESARMADO`), **Mi GPS** (`ACTIVADO/DESACTIVADO` o `X/Y ONLINE`) y **Cámaras** (`X CÁM.`).
+- **4 Hexágonos Limen Tracer en Mi GPS:** `Activar`, `Desactivar`, `Cortar` (con modal propio LIMEN 45° de confirmación) y `Restaurar`, conectados a `limenGPS` vía `POST /api/modulo/gps/comando`.
+- **Animación de barrido láser (`#limen-sweep`):** línea luminosa descendente con cambio de color de fondo al activar/desactivar/noche/bypass/cortar/restaurar.
+- **Más controles:** botón en **Mi GPS** y **Mis Cámaras** con modal propio LIMEN 45° y descarga controlada vía `/descargas/limen-tracer` y `/descargas/limen-eyes`.
+
 ## Build 73 — 2026-12-10
 ### Feature: Flota GPS Admin + Panel Completo de Configuración (Tema Claro/Oscuro, Idioma, Notificaciones, Ayuda/README, Privacidad/Discreción, Legalidades) + Fix borde superior
 - **Mi GPS (Modo Admin):** selector de **Flota GPS instalada** (`X en línea / Y total`) para cambiar entre todos los vehículos de LimenGPS en 1 toque; limpieza de emojis genéricos por íconos Lucide.
