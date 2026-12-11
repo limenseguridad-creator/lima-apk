@@ -417,7 +417,7 @@ body.st-panico .limen-hero::before{background:linear-gradient(90deg,#0c070a 0%,#
   animation:limenFloat 3.4s ease-in-out infinite;
 }
 .hero-logo-img{
-  width:54px;height:54px;object-fit:contain;mix-blend-mode:screen;
+  width:54px;height:54px;object-fit:contain;background:transparent;
   animation:limenPulse 2.8s ease-in-out infinite;
 }
 @keyframes limenFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-3.5px)}}
@@ -544,7 +544,7 @@ body.st-panico .sc-ico{--cut-border:rgba(245,158,11,.6);--cut-fill:#241c0d}
 <body>
 <!-- LOGIN -->
 <div id="login">
-  <img class="login-logo" src="img/limen_logo_hex.jpg" alt="Limen One" style="mix-blend-mode:screen;border:none;width:88px;height:88px">
+  <img class="login-logo" src="img/limen_logo_hex.png" alt="Limen One" style="background:transparent;border:none;clip-path:none;width:96px;height:96px;object-fit:contain">
   <div class="login-name">LIMEN ONE</div>
   <div class="login-sub">LIMEN SEGURIDAD</div>
   <div class="login-build">BUILD #__BUILD_NUMBER__</div>
@@ -620,7 +620,7 @@ body.st-panico .sc-ico{--cut-border:rgba(245,158,11,.6);--cut-fill:#241c0d}
   </div>
   <div class="limen-hero" id="limen-hero">
     <div class="hero-hex-wrap" aria-hidden="true">
-      <img class="hero-logo-img" src="img/limen_logo_hex.jpg" alt="LIMEN">
+      <img class="hero-logo-img" src="img/limen_logo_hex.png" alt="LIMEN">
     </div>
     <div style="flex:1;min-width:0">
       <div class="hero-title" id="smc-value">SISTEMAS LIMEN</div>

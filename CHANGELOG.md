@@ -1,5 +1,10 @@
 # Changelog — Limen One
 
+## Build 77 — 2026-12-11
+### Polish: Logo LIMEN en PNG 100% transparente real (RGBA) sin fondo cuadrado en Banner Hero y Login
+- Reemplazado `limen_logo_hex.jpg` por **PNG transparente real (`www/img/limen_logo_hex.png`, 256×256 RGBA)** para eliminar cualquier recuadro de fondo en Android WebView sobre el degradado negro→violeta del banner y en el login.
+- Fijada como regla perpetua en `GEMINI.md` y `AGENTS.md`: todos los logos deben ser PNG RGBA transparentes sobre fondo negro/oscuro.
+
 ## Build 76 — 2026-12-10
 ### Feature Cámaras: Grilla 2 cols con expansión al ancho completo + Pantalla completa dedicada + Zoom táctil con 2 dedos (1x–5x)
 - Al seleccionar o reproducir una cámara en **Mis Cámaras**, su tarjeta se extiende al `100%` del ancho de la pantalla (y se puede contraer tocando su título).
