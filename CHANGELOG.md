@@ -1,5 +1,11 @@
 # Changelog — Limen One
 
+## Build 76 — 2026-12-10
+### Feature Cámaras: Grilla 2 cols con expansión al ancho completo + Pantalla completa dedicada + Zoom táctil con 2 dedos (1x–5x)
+- Al seleccionar o reproducir una cámara en **Mis Cámaras**, su tarjeta se extiende al `100%` del ancho de la pantalla (y se puede contraer tocando su título).
+- Nuevo botón de **Pantalla Completa** (`[⛶]`) con visor dedicado `#cam-fs-overlay` (sin cortar el stream al entrar/salir) y botón rápido `1x`.
+- **Pinch-to-zoom con 2 dedos** (`1.0x` a `5.0x`), desplazamiento con 1 dedo y doble toque (`2.5x` / `1x`) tanto en tarjeta expandida como en pantalla completa.
+
 ## Build 75 — 2026-12-10
 ### Polish: Logo hexagonal oficial LIMEN en Banner Hero y Login + Degradado negro→violeta + Barrido tipo bruma cada 5s
 - Incorporado el logo oficial hexagonal de **Limen Seguridad** (`www/img/limen_logo_hex.jpg`) en el banner superior y pantalla de login con `mix-blend-mode: screen` y flotación suave.
