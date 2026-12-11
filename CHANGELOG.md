@@ -1,5 +1,10 @@
 # Changelog — Limen One
 
+## Build 78 — 2026-12-11
+### Polish: Contraste y legibilidad de botones hexagonales en Mi Alarma y Mi GPS
+- Reemplazado el relleno translúcido de los botones hexagonales (`.hex-btn::before`) por **degradados oscuros opacos tintados** por estado (rojo, verde, índigo y ámbar) dentro de bordes hexagonales definidos de `2px`.
+- Ampliados los hexágonos a `138×152 px`, íconos Lucide a `34 px` (`stroke-width: 2.4`) con brillo nítido y etiquetas en blanco puro `#ffffff` `15px` negrita con sombra oscura para máxima lectura en personas mayores.
+
 ## Build 77 — 2026-12-11
 ### Polish: Logo LIMEN en PNG 100% transparente real (RGBA) sin fondo cuadrado en Banner Hero y Login
 - Reemplazado `limen_logo_hex.jpg` por **PNG transparente real (`www/img/limen_logo_hex.png`, 256×256 RGBA)** para eliminar cualquier recuadro de fondo en Android WebView sobre el degradado negro→violeta del banner y en el login.
