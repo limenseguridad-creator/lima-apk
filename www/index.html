@@ -295,19 +295,17 @@ body.st-panico    .sc-ico svg{stroke:var(--orange)}
 .ha-toggle::after{content:'';position:absolute;top:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:left .2s}
 .ha-toggle.on::after{left:23px}
 .ha-toggle.off::after{left:3px}
-#panic-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:100%}
-.panic-opt{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:20px 10px;border-radius:16px;border:1px solid rgba(239,68,68,.2);background:rgba(239,68,68,.04);cursor:pointer;transition:all .18s;user-select:none}
-.panic-opt:active{transform:scale(.92)}
-.panic-opt svg{width:38px;height:38px;flex-shrink:0}
-.panic-opt span{font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);font-weight:700;text-align:center;line-height:1.4}
-.panic-opt.p-sonoro    {border-color:rgba(239,68,68,.35);background:rgba(239,68,68,.06)}
-.panic-opt.p-silencioso{border-color:rgba(245,158,11,.35);background:rgba(245,158,11,.06)}
-.panic-opt.p-fuego     {border-color:rgba(249,115,22,.35);background:rgba(249,115,22,.06)}
-.panic-opt.p-ayuda     {border-color:rgba(99,102,241,.35);background:rgba(99,102,241,.06)}
-.panic-opt.p-sonoro:active    {background:rgba(239,68,68,.16)}
-.panic-opt.p-silencioso:active{background:rgba(245,158,11,.16)}
-.panic-opt.p-fuego:active     {background:rgba(249,115,22,.16)}
-.panic-opt.p-ayuda:active     {background:rgba(99,102,241,.16)}
+#panic-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;width:100%}
+.panic-opt{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:24px 12px;min-height:138px;cursor:pointer;transition:transform .14s ease,filter .15s ease;user-select:none;touch-action:manipulation}
+.panic-opt:active{transform:scale(.94);filter:brightness(1.18)}
+.panic-opt svg{width:40px;height:40px;flex-shrink:0;stroke-width:2.2}
+.panic-opt .p-title{font-family:'Michroma',sans-serif;font-size:13px;letter-spacing:.8px;text-transform:uppercase;color:#ffffff;font-weight:700;text-align:center;line-height:1.3;text-shadow:0 1px 4px rgba(0,0,0,.7)}
+.panic-opt .p-sub{font-size:12px;color:var(--text2);text-align:center;line-height:1.25}
+.tile-silenciar{grid-column:1/-1;flex-direction:row;align-items:center;gap:14px;padding:16px 15px;animation:panic-pulse 1.2s ease-in-out infinite}
+.tile-silenciar .tile-ico-wrap svg{stroke:#fbbf24}
+.tile-silenciar .tile-name{font-family:'Michroma',sans-serif;font-size:14px;font-weight:700;color:#ffffff;letter-spacing:.9px}
+.tile-silenciar .tile-sub{font-size:13px;color:#fcd34d;font-weight:600}
+@keyframes panic-pulse{0%,100%{filter:brightness(1)}50%{filter:brightness(1.22)}}
 .cam-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .cam-card{background:var(--bg2);border:1px solid var(--border);overflow:hidden;transition:all .2s ease}
 .cam-card.cam-expanded{grid-column:1 / -1}
@@ -461,25 +459,29 @@ body.st-panico .status-card-main{--cut-border:rgba(245,158,11,.7);--cut-fill:#1c
 .tile:active{--cut-border:var(--p);--cut-fill:var(--bg3)}
 .tile-panico{--cut-border:rgba(239,68,68,.55);--cut-fill:#180f16}
 .tile-panico:active{--cut-border:var(--red);--cut-fill:#241118}
+.tile-silenciar{--cut-border:rgba(245,158,11,.85);--cut-fill:#2b1412}
+.tile-silenciar:active{--cut-border:var(--orange);--cut-fill:#3b1b14}
+.tile-silenciar .tile-ico-wrap{--cut-border:rgba(245,158,11,.75);--cut-fill:#3b1e0c}
 .ota-banner{--cut-border:var(--p);--cut-fill:var(--bg2)}
 .notif-card.tipo-mora{--cut-border:rgba(239,68,68,.65)}
 .notif-card.tipo-promocion{--cut-border:rgba(129,140,248,.65)}
 .notif-card.tipo-alerta{--cut-border:rgba(245,158,11,.65)}
-.panic-opt.p-sonoro{--cut-border:rgba(239,68,68,.55);--cut-fill:#180f16}
-.panic-opt.p-silencioso{--cut-border:rgba(245,158,11,.55);--cut-fill:#1a150e}
-.panic-opt.p-fuego{--cut-border:rgba(249,115,22,.55);--cut-fill:#1c130d}
-.panic-opt.p-ayuda{--cut-border:rgba(129,140,248,.55);--cut-fill:#121528}
+.panic-opt.p-sonoro{--cut-border:rgba(239,68,68,.72);--cut-fill:#240d14}
+.panic-opt.p-silencioso{--cut-border:rgba(245,158,11,.72);--cut-fill:#261a0a}
+.panic-opt.p-fuego{--cut-border:rgba(249,115,22,.72);--cut-fill:#29140a}
+.panic-opt.p-ayuda{--cut-border:rgba(129,140,248,.72);--cut-fill:#151836}
 
 /* Marco cerrado continuo a 45° (botones, íconos, badges, teclas PIN) */
-.sc-ico,.tile-ico-wrap,.btn-google,.mod-btn,.pin-key,#pin-cancel,#btn-settings,#btn-notif-hdr,.ota-close,.alarma-status,.mod-estado-badge,#estado-badge,#toast,.cam-play-btn{
+.sc-ico,.tile-ico-wrap,.btn-google,.mod-btn,.pin-key,#pin-cancel,#btn-settings,#btn-notif-hdr,.ota-close,.ota-btn,.btn-login,#modulo-header button,#mod-close,.mod-item,.mod-badge,.notif-tag,.alarma-status,.mod-estado-badge,#estado-badge,#toast,.cam-play-btn{
   position:relative;border:none!important;border-radius:0!important;
   clip-path:var(--cut-sm);background:var(--cut-border,rgba(129,140,248,.32))!important;
   isolation:isolate;
 }
-.sc-ico::before,.tile-ico-wrap::before,.btn-google::before,.mod-btn::before,.pin-key::before,#pin-cancel::before,#btn-settings::before,#btn-notif-hdr::before,.ota-close::before,.alarma-status::before,.mod-estado-badge::before,#estado-badge::before,#toast::before,.cam-play-btn::before{
+.sc-ico::before,.tile-ico-wrap::before,.btn-google::before,.mod-btn::before,.pin-key::before,#pin-cancel::before,#btn-settings::before,#btn-notif-hdr::before,.ota-close::before,.ota-btn::before,.btn-login::before,#modulo-header button::before,#mod-close::before,.mod-item::before,.mod-badge::before,.notif-tag::before,.alarma-status::before,.mod-estado-badge::before,#estado-badge::before,#toast::before,.cam-play-btn::before{
   content:'';position:absolute;inset:1.5px;z-index:-1;
   background:var(--cut-fill,var(--bg3));clip-path:var(--cut-sm-in);pointer-events:none;
 }
+.ota-btn,.btn-login{--cut-border:var(--p);--cut-fill:var(--pD)}
 .mod-estado-badge.armado{--cut-border:rgba(239,68,68,.65);--cut-fill:#241118}
 .mod-estado-badge.desarmado{--cut-border:rgba(34,197,94,.65);--cut-fill:#0f261b}
 .mod-estado-badge.alarma{--cut-border:rgba(245,158,11,.7);--cut-fill:#241c0d}
@@ -656,6 +658,10 @@ body.st-panico .sc-ico{--cut-border:rgba(245,158,11,.6);--cut-fill:#241c0d}
       <div class="tile-ico-wrap"><svg viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="M12 8v4"/><path d="M12 16h.01"/></svg></div>
       <div style="flex:1"><span class="tile-name">P&Aacute;NICO</span><div class="tile-sub">Alerta de emergencia</div></div>
     </button>
+    <button class="tile tile-silenciar" id="sbtn-silenciar" onclick="silenciarSirenaDesdeHome()" style="display:none">
+      <div class="tile-ico-wrap"><svg viewBox="0 0 24 24"><path d="M8.7 3A6 6 0 0 1 18 8a21.3 21.3 0 0 0 .6 5"/><path d="M17 17H3s3-2 3-9a4.67 4.67 0 0 1 .3-1.7"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/><line x1="2" y1="2" x2="22" y2="22"/></svg></div>
+      <div style="flex:1"><span class="tile-name">SILENCIAR SIRENA</span><div class="tile-sub">Apagar alarma sonora activa</div></div>
+    </button>
   </div>
   <div id="lima-state-lbl">En espera</div>
 </div>
@@ -731,6 +737,14 @@ body.st-panico .sc-ico{--cut-border:rgba(245,158,11,.6);--cut-fill:#241c0d}
       <div class="cfg-row-sub" id="cfg-notif-lbl">Habilitadas (sonido y alertas en vivo)</div>
     </div>
     <button class="mod-btn secondary compact" id="btn-notif-toggle" onclick="sfxTap();toggleNotifLimen()">Activas</button>
+  </div>
+
+  <div class="cfg-row">
+    <div>
+      <div class="cfg-row-title">Clave de usuario del panel (PIN)</div>
+      <div class="cfg-row-sub" id="cfg-pin-lbl">Sin configurar (usa clave por defecto)</div>
+    </div>
+    <button class="mod-btn secondary compact" id="btn-pin-cfg" onclick="sfxTap();abrirConfigPinPanel()">Configurar</button>
   </div>
 
   <div class="cfg-sec-lbl" data-i18n="cfg_mods">M&oacute;dulos habilitados</div>
@@ -1231,6 +1245,62 @@ function sincronizarUIConfig() {
   const nBtn = document.getElementById('btn-notif-toggle')
   if (nLbl) nLbl.textContent = nOn ? 'Habilitadas (push, sonido y alertas en vivo)' : 'Silenciadas por el usuario'
   if (nBtn) nBtn.textContent = nOn ? 'Activas' : 'Pausadas'
+
+  const userPin = getPinPanelUsuario()
+  const pLbl = document.getElementById('cfg-pin-lbl')
+  const pBtn = document.getElementById('btn-pin-cfg')
+  if (pLbl) pLbl.textContent = userPin ? ('Clave personal guardada (' + '•'.repeat(userPin.length) + ')') : 'Sin configurar (usa clave por defecto)'
+  if (pBtn) pBtn.textContent = userPin ? 'Cambiar' : 'Configurar'
+}
+
+function getPinPanelUsuario() {
+  try { return (localStorage.getItem('limen_panel_pin') || '').replace(/\D/g, '').slice(0, 6) } catch { return '' }
+}
+
+function abrirConfigPinPanel() {
+  const m = document.getElementById('limen-modal')
+  const box = document.getElementById('lm-box')
+  if (!m || !box) return
+  const actual = getPinPanelUsuario()
+  box.className = 'lm-box'
+  document.getElementById('lm-title').textContent = 'Clave de usuario del panel'
+  document.getElementById('lm-body').innerHTML = `
+    <div style="font-size:14px;line-height:1.45;color:var(--text2)">
+      Ingres&aacute; tu <strong>clave personal de usuario de la alarma</strong> (4 a 6 d&iacute;gitos). Limen One la usar&aacute; al armar, anular zonas y operar el panel con los permisos de tu usuario.
+    </div>
+    <input id="lm-panel-pin-inp" class="lm-input" type="password" inputmode="numeric" maxlength="6" placeholder="Ej: 4665" value="${actual}">
+    <div id="lm-panel-pin-err" style="font-size:13px;color:var(--red);min-height:16px"></div>
+  `
+  document.getElementById('lm-actions').innerHTML = `
+    ${actual ? `<button class="mod-btn danger" style="flex:1" onclick="sfxTap();borrarPinPanelUsuario()">Quitar</button>` : `<button class="mod-btn secondary" style="flex:1" onclick="sfxTap();cerrarLimenModal()">Cancelar</button>`}
+    <button class="mod-btn" style="flex:1" onclick="sfxTap();guardarPinPanelUsuario()">Guardar</button>
+  `
+  m.classList.add('show')
+  setTimeout(() => document.getElementById('lm-panel-pin-inp')?.focus(), 80)
+}
+
+function guardarPinPanelUsuario() {
+  const val = (document.getElementById('lm-panel-pin-inp')?.value || '').trim()
+  const err = document.getElementById('lm-panel-pin-err')
+  if (!/^\d{4,6}$/.test(val)) {
+    sfxErr()
+    if (err) err.textContent = 'Ingresá una clave numérica de 4 a 6 dígitos'
+    return
+  }
+  localStorage.setItem('limen_panel_pin', val)
+  cerrarLimenModal()
+  sincronizarUIConfig()
+  beepOk()
+  toast('Clave personal del panel guardada', 'ok')
+  if (document.getElementById('alarma-shell')) abrirModuloAlarma(true, true)
+}
+
+function borrarPinPanelUsuario() {
+  localStorage.removeItem('limen_panel_pin')
+  cerrarLimenModal()
+  sincronizarUIConfig()
+  toast('Clave personal eliminada', 'ok')
+  if (document.getElementById('alarma-shell')) abrirModuloAlarma(true, true)
 }
 
 function mostrarMasApp(appKey) {
@@ -1554,6 +1624,7 @@ async function abrirModuloAlarma(forceLive = false, silent = false) {
           <span class="lima-rings"><span></span><span></span><span></span></span>
           <span id="alarma-busy-txt">Enviando...</span>
         </span>
+        <button class="mod-btn secondary compact" onclick="sfxTap();abrirConfigPinPanel()" style="font-size:12px;padding:6px 10px" aria-label="Mi Clave">${bdIcon('lock',14)} ${getPinPanelUsuario() ? 'Mi PIN' : 'Clave'}</button>
         <button class="mod-btn secondary compact" onclick="sfxTap();abrirModuloAlarma(true, true)" aria-label="Actualizar">${bdIcon('refresh',16)}</button>
       </div>
     </div>`
@@ -1685,6 +1756,7 @@ async function abrirModuloAlarma(forceLive = false, silent = false) {
     if (estadoKey === 'armado' || estadoKey === 'parcial') setEstado('armado', el)
     else if (estadoKey === 'desarmado') setEstado('desarmado', 'Desarmado')
     else if (estadoKey === 'alarma' || estadoKey === 'panico') setEstado('panico', el)
+    setSirenaHome(Boolean(pn.firing || pn.sirenActiva))
   } catch {
     if (!silent) document.getElementById('modulo-body').innerHTML = '<div class="mod-error">Error de conexión</div>'
     else _setAlarmaBusy(false)
@@ -1870,6 +1942,11 @@ async function comandoAlarma(accion, extra = {}) {
       comandoAlarma('desarmar', { ...extra, pin: pinIngresado })
     })
     return
+  }
+  // Adjuntar clave personal del usuario de la central (si la configuró) para armar, noche, bypass, PGM y sirena
+  if (!payload.pin) {
+    const userPin = getPinPanelUsuario()
+    if (userPin) payload.pin = userPin
   }
 
   const labelBusy = {
@@ -2178,46 +2255,91 @@ function abrirModuloEdificio() {
 
 // ── PÁNICO ────────────────────────────────────────
 let panicoCooldown = false
+let _ultimoPanicoTs = 0
+
+function setSirenaHome(activa) {
+  const btn = document.getElementById('sbtn-silenciar')
+  if (!btn) return
+  btn.style.display = activa ? 'flex' : 'none'
+}
+
+async function silenciarSirenaDesdeHome() {
+  sfxTap()
+  const btn = document.getElementById('sbtn-silenciar')
+  if (btn) btn.style.opacity = '0.6'
+  try {
+    const userPin = getPinPanelUsuario()
+    const r = await fetch(API_BASE + '/api/modulo/alarma/comando', {
+      method: 'POST',
+      headers: { 'Content-Type':'application/json', Authorization: 'Bearer ' + (getToken() || '') },
+      body: JSON.stringify({ accion: 'sirena_off', pin: userPin || undefined })
+    })
+    const d = await r.json()
+    if (!d.ok) {
+      sfxErr()
+      mostrarAlertaLimen('Atención', d.error || 'No se pudo silenciar la sirena', 'err')
+      return
+    }
+    _ultimoPanicoTs = 0
+    sfxDisarm()
+    dispararBarridoEstado('green')
+    setSirenaHome(false)
+    setEstado(d.armado ? 'armado' : 'desarmado', d.armado ? 'Armado' : 'Desarmado')
+    toast('Sirena silenciada', 'ok')
+    if (document.getElementById('modulo-panel')?.classList.contains('show') && document.getElementById('alarma-shell')) {
+      abrirModuloAlarma(true, true)
+    }
+  } catch {
+    sfxErr()
+    toast('Error de conexión', 'err')
+  } finally {
+    if (btn) btn.style.opacity = ''
+  }
+}
 
 function accionPanico() {
-  if (panicoCooldown) { toast('Espera antes de enviar otra alerta','t-err'); return }
+  sfxTap()
+  if (panicoCooldown) { toast('Espera unos segundos antes de enviar otra alerta','t-err'); return }
   document.getElementById('modulo-titulo').textContent = 'Emergencia'
   document.getElementById('modulo-body').innerHTML = [
     '<div id="panic-grid">',
-    '<div class="panic-opt p-sonoro" onclick="seleccionarPanico(\'sonoro\')">' + '<svg viewBox="0 0 24 24" fill="none" stroke="rgba(239,68,68,.9)" stroke-width="2" stroke-linecap="round"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>' + '<span>Panico<br>Sonoro</span></div>',
-    '<div class="panic-opt p-silencioso" onclick="seleccionarPanico(\'silencioso\')">' + '<svg viewBox="0 0 24 24" fill="none" stroke="rgba(245,158,11,.9)" stroke-width="2" stroke-linecap="round"><path d="M12 2a3 3 0 0 1 3 3v7a3 3 0 0 1-6 0V5a3 3 0 0 1 3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="2" y1="2" x2="22" y2="22"/></svg>' + '<span>Panico<br>Silencioso</span></div>',
-    '<div class="panic-opt p-fuego" onclick="seleccionarPanico(\'fuego\')">' + '<svg viewBox="0 0 24 24" fill="none" stroke="rgba(249,115,22,.9)" stroke-width="2" stroke-linecap="round"><path d="M12 2s-5 5-5 10a5 5 0 0 0 10 0c0-3.5-2-6-2-6s0 3.5-3 5c-1.5-1.5-0-4 0-4S12 2 12 2z"/></svg>' + '<span>Alarma<br>de Fuego</span></div>',
-    '<div class="panic-opt p-ayuda" onclick="accionAyuda()">' + '<svg viewBox="0 0 24 24" fill="none" stroke="rgba(99,102,241,.9)" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="10" r="3"/><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"/></svg>' + '<span>Pedir<br>Ayuda</span></div>',
+    '<div class="panic-opt p-sonoro" onclick="sfxTap();seleccionarPanico(\'sonoro\')"><svg viewBox="0 0 24 24" fill="none" stroke="#ff6b6b" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg><span class="p-title">P&aacute;nico<br>Sonoro</span><span class="p-sub">Dispara sirena</span></div>',
+    '<div class="panic-opt p-silencioso" onclick="sfxTap();seleccionarPanico(\'silencioso\')"><svg viewBox="0 0 24 24" fill="none" stroke="#fbbf24" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 1 3 3v7a3 3 0 0 1-6 0V5a3 3 0 0 1 3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="2" y1="2" x2="22" y2="22"/></svg><span class="p-title">P&aacute;nico<br>Silencioso</span><span class="p-sub">Sin sirena</span></div>',
+    '<div class="panic-opt p-fuego" onclick="sfxTap();seleccionarPanico(\'fuego\')"><svg viewBox="0 0 24 24" fill="none" stroke="#fb923c" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg><span class="p-title">Alarma<br>de Fuego</span><span class="p-sub">Emergencia incendio</span></div>',
+    '<div class="panic-opt p-ayuda" onclick="sfxTap();accionAyuda()"><svg viewBox="0 0 24 24" fill="none" stroke="#a5b4fc" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="10" r="3"/><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"/></svg><span class="p-title">Pedir<br>Ayuda</span><span class="p-sub">SOS + GPS</span></div>',
     '</div>',
-    '<button class="mod-btn secondary" onclick="cerrarModulo()" style="width:100%;margin-top:8px">Cancelar</button>'
+    '<button class="mod-btn secondary" onclick="sfxTap();cerrarModulo()" style="width:100%;margin-top:10px">Cancelar</button>'
   ].join('')
   document.getElementById('modulo-panel').classList.add('show')
   if (navigator.vibrate) navigator.vibrate([50,30,50])
 }
 
 const PANIC_INFO = {
-  sonoro:     { label: 'Panico Sonoro',     color: 'rgba(239,68,68,.9)' },
-  silencioso: { label: 'Panico Silencioso',  color: 'rgba(245,158,11,.9)' },
-  fuego:      { label: 'Alarma de Fuego',   color: 'rgba(249,115,22,.9)' },
-  ayuda:      { label: 'Pedir Ayuda + GPS', color: 'rgba(99,102,241,.9)' },
+  sonoro:     { label: 'Pánico Sonoro',     desc: 'Disparará la sirena en el inmueble y notificará a la central de monitoreo.', border: 'rgba(239,68,68,.75)', fill: '#220e14', color: '#ff6b6b', icon: '<svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#ff6b6b" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>' },
+  silencioso: { label: 'Pánico Silencioso', desc: 'Enviará alerta silenciosa a la central sin activar la sirena.', border: 'rgba(245,158,11,.75)', fill: '#24180a', color: '#fbbf24', icon: '<svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#fbbf24" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 1 3 3v7a3 3 0 0 1-6 0V5a3 3 0 0 1 3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="2" y1="2" x2="22" y2="22"/></svg>' },
+  fuego:      { label: 'Alarma de Fuego',   desc: 'Activará la alerta de incendio en el panel y notificará a monitoreo.', border: 'rgba(249,115,22,.75)', fill: '#26140a', color: '#fb923c', icon: '<svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#fb923c" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>' },
+  ayuda:      { label: 'Pedir Ayuda + GPS', desc: 'Compartirá tu ubicación GPS en tiempo real con el operador de guardia.', border: 'rgba(129,140,248,.75)', fill: '#151836', color: '#a5b4fc', icon: '<svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#a5b4fc" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="10" r="3"/><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"/></svg>' },
 }
 
 function seleccionarPanico(tipo) {
   const info = PANIC_INFO[tipo] || PANIC_INFO.sonoro
-  document.getElementById('modulo-body').innerHTML =
-    '<div class="mod-card" style="border-color:' + info.color.replace('.9','.3') + ';align-items:center;text-align:center;gap:14px">' +
-    '<div style="font-size:14px;font-weight:700;color:' + info.color + '">' + info.label + '</div>' +
-    '<div style="font-size:12px;color:var(--muted)">Confirmar alerta de emergencia.<br>Se notificara a la central.</div>' +
-    '<div style="display:flex;gap:10px;width:100%;margin-top:4px">' +
-    '<button class="mod-btn secondary" onclick="accionPanico()" style="flex:1">Volver</button>' +
-    '<button class="mod-btn danger" onclick="confirmarPanico(\''+ tipo +'\')" style="flex:1">ENVIAR</button></div></div>'
+  document.getElementById('modulo-body').innerHTML = `
+    <div class="mod-card" style="--cut-border:${info.border};--cut-fill:${info.fill};align-items:center;text-align:center;gap:14px;padding:24px 18px">
+      ${info.icon}
+      <div style="font-family:'Michroma',sans-serif;font-size:17px;font-weight:700;color:#ffffff;letter-spacing:.8px;text-transform:uppercase">${info.label}</div>
+      <div style="font-size:15px;color:var(--text2);line-height:1.45">${info.desc}</div>
+      <div style="display:flex;gap:10px;width:100%;margin-top:8px">
+        <button class="mod-btn secondary" onclick="sfxTap();accionPanico()" style="flex:1">Volver</button>
+        <button class="mod-btn danger" onclick="sfxTap();confirmarPanico('${tipo}')" style="flex:1">ENVIAR</button>
+      </div>
+    </div>`
 }
 
 async function confirmarPanico(tipo) {
   tipo = tipo || 'sonoro'
   if (panicoCooldown) return
   panicoCooldown = true
-  document.getElementById('modulo-body').innerHTML = '<div class="mod-spinner">Enviando alerta...</div>'
+  document.getElementById('modulo-body').innerHTML = '<div class="mod-card" style="text-align:center;padding:28px;font-size:16px;color:var(--text2)">Enviando alerta de emergencia...</div>'
   let lat = null, lng = null
   if (tipo === 'ayuda' && navigator.geolocation) {
     try {
@@ -2226,36 +2348,33 @@ async function confirmarPanico(tipo) {
     } catch {}
   }
   try {
+    const userPin = getPinPanelUsuario()
     const r = await fetch(API_BASE + '/api/modulo/panico', {
       method:'POST',
       headers:{ Authorization:'Bearer '+(getToken()||''), 'Content-Type':'application/json' },
-      body: JSON.stringify({ tipo, lat, lng })
+      body: JSON.stringify({ tipo, lat, lng, pin: userPin || undefined })
     })
     const d = await r.json()
     if (d.ok) {
+      const esSonoro = (tipo === 'sonoro' || tipo === 'fuego') && d.panel_disparado !== false
+      _ultimoPanicoTs = Date.now()
+      if (esSonoro) setSirenaHome(true)
+      const subTxt = d.panel_disparado
+        ? (esSonoro ? 'Sirena disparada en el panel y central de monitoreo notificada.' : 'Alerta silenciosa enviada al panel y a la central de monitoreo.')
+        : 'Central de monitoreo notificada.'
       document.getElementById('modulo-body').innerHTML = `
-        <div class="mod-card" style="border-color:rgba(16,185,129,.4);align-items:center;text-align:center;gap:14px">
-          <div style="font-size:44px">✅</div>
-          <div style="font-size:15px;font-weight:700;color:var(--green)">Alerta enviada</div>
-          <div style="font-size:12px;color:var(--muted)">La central de monitoreo fue notificada</div>
-          <button class="mod-btn secondary" onclick="cerrarModulo()" style="margin-top:4px;width:100%">Cerrar</button>
+        <div class="mod-card" style="--cut-border:${esSonoro ? 'rgba(239,68,68,.78)' : 'rgba(34,197,94,.7)'};--cut-fill:${esSonoro ? '#240e14' : '#0d2219'};align-items:center;text-align:center;gap:14px;padding:24px 18px">
+          <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="${esSonoro ? '#ff6b6b' : '#4ade80'}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg>
+          <div style="font-family:'Michroma',sans-serif;font-size:16px;font-weight:700;color:#ffffff;letter-spacing:.8px;text-transform:uppercase">Alerta enviada</div>
+          <div style="font-size:15px;color:var(--text2);line-height:1.45">${subTxt}</div>
+          ${esSonoro ? `<button class="mod-btn danger" onclick="silenciarSirenaDesdeHome();cerrarModulo()" style="width:100%;margin-top:4px">${bdIcon('bell-off',18)} Silenciar Sirena</button>` : ''}
+          <button class="mod-btn secondary" onclick="sfxTap();cerrarModulo()" style="width:100%">Cerrar</button>
         </div>
       `
-      setEstado('panico','PÁNICO'); beepPanic()
+      setEstado('panico', esSonoro ? 'ALARMA ACTIVA' : 'PÁNICO')
+      dispararBarridoEstado('red')
+      beepPanic()
       if (navigator.vibrate) navigator.vibrate([300,100,300,100,300])
-      // Auto-normalizar: re-consultar el estado real del panel luego de 90s
-      setTimeout(async () => {
-        try {
-          const hdr = { Authorization: 'Bearer ' + (getToken() || '') }
-          const r   = await fetch(API_BASE + '/api/modulo/alarma', { headers: hdr })
-          const d   = await r.json()
-          if (d.ok) {
-            if      (d.estado === 'armado')    setEstado('armado','Armado')
-            else if (d.estado === 'desarmado') setEstado('desarmado','Desarmado')
-            else                               setEstado('armado','Armado') // fallback
-          }
-        } catch {}
-      }, 90000)
     } else {
       document.getElementById('modulo-body').innerHTML = `<div class="mod-error">${d.error||'No se pudo enviar la alerta'}</div>`
       beepErr()
@@ -3068,13 +3187,32 @@ function logout() { voipDesconectar(); localStorage.clear(); location.reload() }
 // ════════════════════════════════════════════════════
 async function cargarEstado() {
   const hdr = { Authorization: 'Bearer ' + (getToken() || '') }
+  let panelConsultado = false
   try {
-    const r = await fetch(API_BASE + '/estado', { headers: hdr })
-    if (r.ok) {
-      const d = await r.json()
-      setEstado(d.armado ? 'armado' : 'desarmado', d.armado ? 'Armado' : 'Desarmado')
+    const rp = await fetch(API_BASE + '/api/modulo/alarma/panel', { headers: hdr })
+    if (rp.ok) {
+      const pn = await rp.json()
+      if (pn && pn.ok && pn.online !== false) {
+        panelConsultado = true
+        const enAlerta = Boolean(pn.firing || pn.sirenActiva)
+        setSirenaHome(enAlerta)
+        if (enAlerta) {
+          setEstado('panico', 'ALARMA ACTIVA')
+        } else if (Date.now() - _ultimoPanicoTs > 15000) {
+          setEstado(pn.armado ? 'armado' : 'desarmado', pn.armado ? (pn.parcial ? 'Armado Noche' : 'Armado') : 'Desarmado')
+        }
+      }
     }
   } catch {}
+  if (!panelConsultado) {
+    try {
+      const r = await fetch(API_BASE + '/estado', { headers: hdr })
+      if (r.ok && Date.now() - _ultimoPanicoTs > 15000) {
+        const d = await r.json()
+        setEstado(d.armado ? 'armado' : 'desarmado', d.armado ? 'Armado' : 'Desarmado')
+      }
+    } catch {}
+  }
   try {
     const rg = await fetch(API_BASE + '/api/modulo/gps', { headers: hdr })
     if (rg.ok) {
@@ -3458,13 +3596,41 @@ async function abrirNotificaciones() {
 }
 
 // Botón RETROCEDER de Android + Deep Link lima://auth
+let _lastBackExitTs = 0
 if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App) {
   window.Capacitor.Plugins.App.addListener('backButton', function(info) {
+    if (document.getElementById('cam-fs-overlay')?.classList.contains('show')) {
+      cerrarCamFullscreen()
+      return
+    }
+    if (document.getElementById('limen-modal')?.classList.contains('show')) {
+      cerrarLimenModal()
+      return
+    }
+    if (document.getElementById('pin-overlay')?.classList.contains('show')) {
+      document.getElementById('pin-overlay').classList.remove('show')
+      return
+    }
+    if (document.getElementById('config-panel')?.classList.contains('show')) {
+      document.getElementById('config-panel').classList.remove('show')
+      return
+    }
+    if (document.getElementById('modulo-panel')?.classList.contains('show')) {
+      cerrarModulo()
+      return
+    }
     if (_voipActiva) {
       voipColgar()
+      return
+    }
+    // En la pantalla principal: doble toque en Atrás para salir
+    const ahora = Date.now()
+    if (ahora - _lastBackExitTs < 2500) {
+      window.Capacitor.Plugins.App.exitApp()
     } else {
-      // Minimizar (no cerrar) la app al presionar retroceder en la raíz
-      window.Capacitor.Plugins.App.minimizeApp()
+      _lastBackExitTs = ahora
+      sfxTap()
+      toast('Volvé a presionar atrás para salir')
     }
   })
   window.Capacitor.Plugins.App.addListener('appUrlOpen', function(event) {

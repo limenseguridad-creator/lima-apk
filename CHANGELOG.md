@@ -1,5 +1,13 @@
 # Changelog — Limen One
 
+## Build 79 — 2026-12-13
+### Features & Polish: Clave personal del panel (Mi PIN) + Botón Silenciar Sirena en Home + Estética LIMEN 45° en Pánico + Doble toque Atrás para salir
+- **Clave personal del panel (PIN de usuario):** nueva opción en **Configuración (`⚙️`)** y acceso rápido **`Clave` / `Mi PIN`** en **Mi Alarma** para que cada usuario ingrese su propia clave de la central (4–6 dígitos) y opere con sus permisos personales en todos los comandos (armar, noche, bypass, PGM, pánico y sirena).
+- **Botón `SILENCIAR SIRENA` en el Home (debajo de `PÁNICO`) y en confirmación de pánico:** aparece automáticamente cuando hay una alarma sonora activa (`sonoro`/`fuego` o `sirenActiva` en vivo) y apaga la sirena en 1 toque.
+- **Fix estado de alerta persistente:** `cargarEstado()` consulta ahora `/api/modulo/alarma/panel` en vivo para que el estado de alerta no se borre solo mientras la sirena siga sonando.
+- **Estética LIMEN 45° unificada en Emergencia / Pánico y toda la app:** tarjetas de pánico renovadas con marco cerrado a 45°, títulos en `Michroma` blanco de alto contraste, íconos Lucide grandes (sin emojis genéricos `✅`), y limpieza de botones con puntas redondeadas restantes (`×`, Configuración, etiquetas y login/OTA).
+- **Botón Atrás (Android):** cierra primero overlays/modales/módulos abiertos y en el Home pide **"Volvé a presionar atrás para salir"** (doble toque en 2.5s).
+
 ## Build 78 — 2026-12-11
 ### Polish: Contraste y legibilidad de botones hexagonales en Mi Alarma y Mi GPS
 - Reemplazado el relleno translúcido de los botones hexagonales (`.hex-btn::before`) por **degradados oscuros opacos tintados** por estado (rojo, verde, índigo y ámbar) dentro de bordes hexagonales definidos de `2px`.
