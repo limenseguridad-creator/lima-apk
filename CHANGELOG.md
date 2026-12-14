@@ -1,5 +1,11 @@
 # Changelog — Limen One
 
+## Build 86 — 2026-12-14
+### Feature: Caché local de capturas en el celular (IndexedDB, 7 días) + Borrado individual y total de notificaciones
+- **Capturas locales en el teléfono (`IndexedDB` `limen_snaps_db`):** las fotos de alertas de cámaras se descargan y guardan localmente (hasta 100 capturas, vencimiento automático a los 7 días), permitiendo verlas y abrirlas en visor interno LIMEN 45° incluso después de que el servidor las elimina a los 15 minutos.
+- **Borrado manual:** botón individual de papelera por notificación y botón "Borrar notificaciones y capturas" con confirmación en modal propio LIMEN (sin que vuelvan a reaparecer alertas viejas del servidor).
+- **Navegación e íconos:** botón Atrás cierra primero visores de captura/clip; agregados íconos Lucide `play` y `trash`.
+
 ## Build 85 — 2026-12-14
 ### Fix: Scroll real en Alertas y Detecciones (sin tarjetas aplastadas) + Reproducción de clips 10s
 - **Scroll fluido en módulos (`#modulo-body`):** agregado `#modulo-body > * { flex-shrink: 0 }` y `min-height: 0; -webkit-overflow-scrolling: touch` para que las tarjetas de Alertas, Notificaciones, Alarma e Historial mantengan su altura real y scrolleen sin aplastarse.

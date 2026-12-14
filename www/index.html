@@ -838,6 +838,8 @@ const BD_ICONS = {
   'alert':     '<circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/>',
   'refresh':   '<path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/>',
   'maximize':  '<polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" x2="14" y1="3" y2="10"/><line x1="3" x2="10" y1="21" y2="14"/>',
+  'play':      '<polygon points="6 3 20 12 6 21 6 3"/>',
+  'trash':     '<path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/>',
 }
 function bdIcon(name, sz = 18) {
   return `<svg class="ico-svg" style="width:${sz}px;height:${sz}px" viewBox="0 0 24 24">${BD_ICONS[name] || ''}</svg>`
@@ -3510,22 +3512,197 @@ function mostrarHeadsUpAlerta(a) {
 }
 
 let _alertaFiltroActual = 'all'
+const SNAP_CACHE_TTL_MS = 7 * 24 * 60 * 60 * 1000 // 7 días en el celular
+const SNAP_CACHE_MAX = 100
+const _snapCacheMem = new Map()
+const _snapFetchFailed = new Set()
+let _snapDbPromise = null
+let _snapCacheLoaded = false
+
+function _keyAlerta(a) {
+  return `${a?.timestamp || ''}|${a?.sn || ''}|${a?.channel || ''}|${a?.eventCode || ''}|${a?.eventType || ''}`
+}
+
+function _abrirSnapDb() {
+  if (_snapDbPromise) return _snapDbPromise
+  _snapDbPromise = new Promise((resolve) => {
+    try {
+      const req = indexedDB.open('limen_snaps_db', 1)
+      req.onupgradeneeded = () => {
+        const db = req.result
+        if (!db.objectStoreNames.contains('snaps')) {
+          db.createObjectStore('snaps', { keyPath: 'key' })
+        }
+      }
+      req.onsuccess = () => resolve(req.result)
+      req.onerror = () => resolve(null)
+    } catch { resolve(null) }
+  })
+  return _snapDbPromise
+}
+
+async function _cargarSnapsLocales() {
+  if (_snapCacheLoaded) return
+  _snapCacheLoaded = true
+  try {
+    const db = await _abrirSnapDb()
+    if (!db) return
+    const ahora = Date.now()
+    await new Promise((resolve) => {
+      const tx = db.transaction('snaps', 'readwrite')
+      const store = tx.objectStore('snaps')
+      const req = store.getAll()
+      req.onsuccess = () => {
+        const rows = Array.isArray(req.result) ? req.result : []
+        const valid = []
+        for (const r of rows) {
+          if (!r || !r.key || !r.dataUrl || (ahora - Number(r.savedAt || 0) > SNAP_CACHE_TTL_MS)) {
+            if (r?.key) try { store.delete(r.key) } catch {}
+          } else {
+            valid.push(r)
+          }
+        }
+        valid.sort((a, b) => Number(b.savedAt || 0) - Number(a.savedAt || 0))
+        valid.forEach((r, idx) => {
+          if (idx < SNAP_CACHE_MAX) _snapCacheMem.set(r.key, r.dataUrl)
+          else try { store.delete(r.key) } catch {}
+        })
+        resolve()
+      }
+      req.onerror = () => resolve()
+    })
+  } catch {}
+}
+
+async function _guardarSnapLocal(key, dataUrl) {
+  if (!key || !dataUrl) return
+  _snapCacheMem.set(key, dataUrl)
+  try {
+    const db = await _abrirSnapDb()
+    if (!db) return
+    const tx = db.transaction('snaps', 'readwrite')
+    const store = tx.objectStore('snaps')
+    store.put({ key, dataUrl, savedAt: Date.now() })
+    if (_snapCacheMem.size > SNAP_CACHE_MAX) {
+      const firstKey = _snapCacheMem.keys().next().value
+      if (firstKey) {
+        _snapCacheMem.delete(firstKey)
+        try { store.delete(firstKey) } catch {}
+      }
+    }
+  } catch {}
+}
+
+async function _borrarSnapLocal(key) {
+  if (!key) return
+  _snapCacheMem.delete(key)
+  try {
+    const db = await _abrirSnapDb()
+    if (!db) return
+    const tx = db.transaction('snaps', 'readwrite')
+    tx.objectStore('snaps').delete(key)
+  } catch {}
+}
+
+async function _limpiarTodosSnapsLocales() {
+  _snapCacheMem.clear()
+  _snapFetchFailed.clear()
+  try {
+    const db = await _abrirSnapDb()
+    if (!db) return
+    const tx = db.transaction('snaps', 'readwrite')
+    tx.objectStore('snaps').clear()
+  } catch {}
+}
+
+async function _cachearCapturasAlertas(rows) {
+  if (!Array.isArray(rows) || !rows.length) return
+  await _cargarSnapsLocales()
+  for (const a of rows.slice(0, 30)) {
+    if (!a || !a.image) continue
+    const key = _keyAlerta(a)
+    if (_snapCacheMem.has(key) || _snapFetchFailed.has(key)) continue
+    try {
+      const r = await fetch(a.image, { mode: 'cors' })
+      if (!r.ok) { _snapFetchFailed.add(key); continue }
+      const blob = await r.blob()
+      if (!blob || blob.size < 200) { _snapFetchFailed.add(key); continue }
+      const dataUrl = await new Promise((resolve) => {
+        const fr = new FileReader()
+        fr.onloadend = () => resolve(typeof fr.result === 'string' ? fr.result : '')
+        fr.onerror = () => resolve('')
+        fr.readAsDataURL(blob)
+      })
+      if (dataUrl && dataUrl.startsWith('data:image/')) {
+        await _guardarSnapLocal(key, dataUrl)
+        document.querySelectorAll('img[data-snap-key]').forEach(el => {
+          if (el.getAttribute('data-snap-key') === key) {
+            el.src = dataUrl
+            el.style.display = ''
+          }
+        })
+      }
+    } catch {
+      _snapFetchFailed.add(key)
+    }
+  }
+}
+
+function _getAlertasClearedAt() {
+  return Number(localStorage.getItem('limen_alertas_cleared_at') || 0)
+}
+
+function _getAlertasDeletedKeys() {
+  try {
+    const arr = JSON.parse(localStorage.getItem('limen_alertas_deleted_keys') || '[]')
+    return new Set(Array.isArray(arr) ? arr : [])
+  } catch { return new Set() }
+}
+
+function _addAlertaDeletedKey(key) {
+  try {
+    const arr = Array.from(_getAlertasDeletedKeys())
+    if (!arr.includes(key)) arr.unshift(key)
+    localStorage.setItem('limen_alertas_deleted_keys', JSON.stringify(arr.slice(0, 200)))
+  } catch {}
+}
 
 function _getAlertasHistLocal() {
   try {
     const raw = JSON.parse(localStorage.getItem('limen_alertas_hist') || '[]')
-    return Array.isArray(raw) ? raw : []
+    if (!Array.isArray(raw)) return []
+    const ahora = Date.now()
+    const clearedAt = _getAlertasClearedAt()
+    const delKeys = _getAlertasDeletedKeys()
+    const valid = raw.filter(a => {
+      if (!a) return false
+      const ts = new Date(a.timestamp || 0).getTime()
+      if (ts && (ahora - ts > SNAP_CACHE_TTL_MS)) return false
+      if (clearedAt && ts && ts <= clearedAt) return false
+      if (delKeys.has(_keyAlerta(a))) return false
+      return true
+    })
+    if (valid.length !== raw.length) {
+      try { localStorage.setItem('limen_alertas_hist', JSON.stringify(valid)) } catch {}
+    }
+    return valid
   } catch { return [] }
 }
 
 function _mergeAlertasHistLocal(nuevas) {
   const prev = _getAlertasHistLocal()
+  const clearedAt = _getAlertasClearedAt()
+  const delKeys = _getAlertasDeletedKeys()
+  const ahora = Date.now()
   const seen = new Set()
   const merged = []
-  const keyOf = a => `${a.timestamp || ''}|${a.sn || ''}|${a.channel || ''}|${a.eventCode || ''}|${a.eventType || ''}`
   for (const a of [...(Array.isArray(nuevas) ? nuevas : []), ...prev]) {
     if (!a) continue
-    const k = keyOf(a)
+    const ts = new Date(a.timestamp || 0).getTime()
+    if (ts && (ahora - ts > SNAP_CACHE_TTL_MS)) continue
+    if (clearedAt && ts && ts <= clearedAt) continue
+    const k = _keyAlerta(a)
+    if (delKeys.has(k)) continue
     if (seen.has(k)) continue
     seen.add(k)
     merged.push(a)
@@ -3533,6 +3710,7 @@ function _mergeAlertasHistLocal(nuevas) {
   merged.sort((a, b) => new Date(b.timestamp || 0).getTime() - new Date(a.timestamp || 0).getTime())
   const trimmed = merged.slice(0, 120)
   try { localStorage.setItem('limen_alertas_hist', JSON.stringify(trimmed)) } catch {}
+  _cachearCapturasAlertas(trimmed).catch(() => {})
   return trimmed
 }
 
@@ -3552,7 +3730,9 @@ async function cargarBadgeAlertas(silencioso = false) {
       headers: { Authorization: 'Bearer ' + tk }
     })
     const d = await r.json().catch(() => ({}))
-    const rows = Array.isArray(d.alertas) ? d.alertas : []
+    const rawRows = Array.isArray(d.alertas) ? d.alertas : []
+    const clearedAt = _getAlertasClearedAt()
+    const rows = clearedAt ? rawRows.filter(a => { const ts = new Date(a?.timestamp || 0).getTime(); return !ts || ts > clearedAt }) : rawRows
     if (rows.length) _mergeAlertasHistLocal(rows)
     const lastSeen = Number(localStorage.getItem('lima_alert_last_seen') || 0)
     const unread = rows.filter(a => Number(a.id) > lastSeen).length
@@ -3605,6 +3785,65 @@ function verClipAlerta(clipUrl, titulo) {
   document.body.appendChild(ov)
 }
 
+function verCapturaAlerta(key, fallbackUrl, titulo) {
+  sfxTap()
+  const src = _snapCacheMem.get(key) || fallbackUrl
+  if (!src) return
+  const existing = document.getElementById('limen-snap-overlay')
+  if (existing) existing.remove()
+  const esc = s => String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')
+  const ov = document.createElement('div')
+  ov.id = 'limen-snap-overlay'
+  ov.style.cssText = 'position:fixed;inset:0;z-index:10040;background:rgba(5,7,14,0.94);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:18px;gap:12px'
+  ov.onclick = (e) => { if (e.target === ov) ov.remove() }
+  ov.innerHTML =
+    '<div style="width:100%;max-width:560px;background:rgba(129,140,248,0.42);clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,14px 100%,0 calc(100% - 14px));padding:1px">' +
+      '<div style="background:#0f1520;clip-path:polygon(0 0,calc(100% - 13.6px) 0,100% 13.6px,100% 100%,13.6px 100%,0 calc(100% - 13.6px));padding:14px">' +
+        '<div style="font-family:Michroma,sans-serif;font-size:12px;color:#a5b4fc;margin-bottom:10px;letter-spacing:1px">' + esc(titulo || 'CAPTURA DE ALERTA') + '</div>' +
+        '<img src="' + esc(src) + '" alt="" style="width:100%;max-height:68vh;object-fit:contain;background:#000;display:block">' +
+        '<button class="mod-btn secondary" style="width:100%;margin-top:10px;min-height:48px" onclick="document.getElementById(\'limen-snap-overlay\').remove()">Cerrar captura</button>' +
+      '</div>' +
+    '</div>'
+  document.body.appendChild(ov)
+}
+
+async function eliminarAlertaLocal(key) {
+  sfxTap()
+  _addAlertaDeletedKey(key)
+  await _borrarSnapLocal(key)
+  const rest = _getAlertasHistLocal().filter(a => _keyAlerta(a) !== key)
+  try { localStorage.setItem('limen_alertas_hist', JSON.stringify(rest)) } catch {}
+  renderListaAlertasSeguridad(rest)
+  toast('Notificación eliminada')
+}
+
+function confirmarBorrarTodasAlertas() {
+  sfxTap()
+  const m = document.getElementById('limen-modal')
+  const box = document.getElementById('lm-box')
+  if (!m || !box) return
+  box.className = 'lm-box warn'
+  document.getElementById('lm-title').textContent = 'BORRAR NOTIFICACIONES'
+  document.getElementById('lm-body').textContent = 'Se eliminarán todas las alertas y capturas guardadas en este celular. Las nuevas detecciones seguirán llegando normalmente.'
+  document.getElementById('lm-actions').innerHTML =
+    `<button class="mod-btn secondary" style="flex:1" onclick="sfxTap();cerrarLimenModal()">Cancelar</button>` +
+    `<button class="mod-btn" style="flex:1;background:rgba(239,68,68,0.45)" onclick="ejecutarBorrarTodasAlertas()">Borrar todo</button>`
+  m.classList.add('show')
+}
+
+async function ejecutarBorrarTodasAlertas() {
+  sfxTap()
+  cerrarLimenModal()
+  localStorage.setItem('limen_alertas_cleared_at', String(Date.now()))
+  localStorage.setItem('limen_alertas_hist', '[]')
+  localStorage.removeItem('limen_alertas_deleted_keys')
+  await _limpiarTodosSnapsLocales()
+  document.getElementById('alert-badge')?.classList.remove('show')
+  document.getElementById('btn-alert-hdr')?.classList.remove('has-new')
+  renderListaAlertasSeguridad([])
+  toast('Notificaciones y capturas borradas')
+}
+
 function setFiltroAlertas(filtro) {
   sfxTap()
   _alertaFiltroActual = filtro || 'all'
@@ -3625,29 +3864,39 @@ function renderListaAlertasSeguridad(allRows) {
     const act = _alertaFiltroActual === key
     return `<button class="mod-btn ${act ? '' : 'secondary'} compact" style="flex:1;min-height:40px;padding:6px 8px;font-size:13px" onclick="setFiltroAlertas('${key}')">${lbl}${count > 0 ? ' (' + count + ')' : ''}</button>`
   }
-  const filtrosHtml = `<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:4px">
-    ${chip('all', 'Todas', rows.length)}
-    ${chip('camara', 'C&aacute;maras', cCam)}
-    ${chip('alarma', 'Alarma', cAla)}
-    ${cGps > 0 ? chip('gps', 'GPS', cGps) : ''}
+  const borrarTodoBtn = rows.length
+    ? `<button class="mod-btn secondary compact" style="width:100%;min-height:40px;padding:6px 10px;font-size:13px;margin-top:4px;color:#fca5a5" onclick="confirmarBorrarTodasAlertas()">${bdIcon('trash',15)} Borrar notificaciones y capturas</button>`
+    : ''
+  const filtrosHtml = `<div style="display:flex;flex-direction:column;gap:6px;margin-bottom:4px">
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      ${chip('all', 'Todas', rows.length)}
+      ${chip('camara', 'C&aacute;maras', cCam)}
+      ${chip('alarma', 'Alarma', cAla)}
+      ${cGps > 0 ? chip('gps', 'GPS', cGps) : ''}
+    </div>
+    ${borrarTodoBtn}
   </div>`
 
   if (!filtradas.length) {
     const vacioTxt = rows.length
       ? 'No hay alertas en esta categoría.'
-      : 'Acá quedan guardadas las detecciones de cámaras y disparos de alarma para consultarlas cuando quieras.'
+      : 'Acá quedan guardadas en tu celular las detecciones de cámaras y disparos de alarma (se autolimpian a los 7 días).'
     document.getElementById('modulo-body').innerHTML = filtrosHtml +
       `<div class="mod-card" style="text-align:center;padding:30px 18px"><div style="font-size:18px;font-weight:700;color:var(--text);margin-bottom:6px">Sin alertas en esta vista</div><div style="font-size:15px;color:var(--text2)">${vacioTxt}</div></div>`
     return
   }
 
   const cardsHtml = filtradas.map(a => {
+    const key = _keyAlerta(a)
+    const keyJs = esc(key).replace(/'/g, "\\'")
     const dt = a.timestamp ? new Date(a.timestamp) : null
     const hora = dt ? dt.toLocaleString('es-AR', { day:'2-digit', month:'2-digit', hour:'2-digit', minute:'2-digit' }) : ''
     const cat = _categoriaAlerta(a)
     const tipoCls = (cat === 'alarma' || a.eventCode === 'human' || a.eventCode === 'ivs') ? 'tipo-mora' : 'tipo-alerta'
-    const imgHtml = a.image
-      ? `<img class="notif-img" src="${esc(a.image)}" alt="" onclick="abrirUrlExterna('${esc(a.image)}')" onerror="this.style.display='none'" loading="lazy">`
+    const cachedSrc = _snapCacheMem.get(key)
+    const imgSrc = cachedSrc || a.image || ''
+    const imgHtml = imgSrc
+      ? `<img class="notif-img" data-snap-key="${esc(key)}" src="${esc(imgSrc)}" alt="" onclick="verCapturaAlerta('${keyJs}','${esc(a.image || '')}','${esc(a.eventType || 'Captura de alerta')}')" onerror="this.style.display='none'" loading="lazy">`
       : ''
     const verClipBtn = a.clipUrl
       ? `<button class="mod-btn secondary" style="margin-top:6px;min-height:46px;font-size:14px" onclick="verClipAlerta('${esc(a.clipUrl)}','${esc(a.eventType || 'Clip de alerta')}')">${bdIcon('play',16)} Ver clip 10s</button>`
@@ -3660,7 +3909,10 @@ function renderListaAlertasSeguridad(allRows) {
       <div class="notif-inner">
         <div class="notif-top">
           <span class="notif-tag">${esc(a.eventType || 'Detección')}</span>
-          <span class="notif-date">${hora}</span>
+          <div style="display:flex;align-items:center;gap:8px">
+            <span class="notif-date">${hora}</span>
+            <button aria-label="Eliminar notificación" style="background:transparent;border:none;color:var(--muted);padding:4px;cursor:pointer;display:flex;align-items:center" onclick="eliminarAlertaLocal('${keyJs}')">${bdIcon('trash',15)}</button>
+          </div>
         </div>
         <div class="notif-title">${esc(a.camName || ('Canal ' + a.channel))}</div>
         <div class="notif-body">${cat === 'alarma' ? 'Zona ' + Number(a.channel || 1) : 'Canal ' + Number(a.channel || 1)}${a.clienteNombre ? ' · ' + esc(a.clienteNombre) : ''}</div>
@@ -3677,6 +3929,7 @@ async function abrirAlertasSeguridad() {
   document.getElementById('alert-heads-up')?.classList.remove('show')
   document.getElementById('modulo-titulo').textContent = 'Alertas y Detecciones'
   document.getElementById('modulo-panel').classList.add('show')
+  await _cargarSnapsLocales()
   const cached = _getAlertasHistLocal()
   if (cached.length) renderListaAlertasSeguridad(cached)
   else document.getElementById('modulo-body').innerHTML = '<div class="mod-card" style="text-align:center;padding:28px;font-size:16px;color:var(--text2)">Cargando alertas...</div>'
@@ -3778,6 +4031,10 @@ async function abrirNotificaciones() {
 let _lastBackExitTs = 0
 if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App) {
   window.Capacitor.Plugins.App.addListener('backButton', function(info) {
+    const snapOv = document.getElementById('limen-snap-overlay')
+    if (snapOv) { snapOv.remove(); return }
+    const clipOv = document.getElementById('limen-clip-overlay')
+    if (clipOv) { clipOv.remove(); return }
     if (document.getElementById('cam-fs-overlay')?.classList.contains('show')) {
       cerrarCamFullscreen()
       return
