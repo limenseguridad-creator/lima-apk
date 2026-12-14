@@ -538,7 +538,7 @@ body.st-panico .sc-ico{--cut-border:rgba(245,158,11,.6);--cut-fill:#241c0d}
 .tile{padding:18px 15px;min-height:112px}
 .tile-row{grid-column:1/-1;flex-direction:row;align-items:center;padding:15px 18px;gap:14px;min-height:auto}
 #chat-panel,#lima-state-lbl{display:none!important}
-#toast{bottom:calc(var(--safe-b) + 28px)}
+#toast{position:fixed!important;bottom:calc(var(--safe-b) + 28px);z-index:999}
 </style>
 <script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/hls.js@latest/dist/hls.min.js"></script>
@@ -1692,14 +1692,17 @@ async function abrirModuloAlarma(forceLive = false, silent = false) {
         ? `<button class="mod-btn secondary compact" style="margin-left:auto;min-height:34px;padding:4px 10px;font-size:12px" onclick="verCamaraDesdeAlerta(${Number(camMap[String(z)])})">${bdIcon('eye',14)} Ver</button>`
         : ''
       const lineas = []
+      const preAnuladas = !pn.armado ? _getZonasPreAnuladas() : []
+      const bypassSet = new Set([...(pn.zonas_bypass || []).map(Number), ...preAnuladas])
       for (const z of (pn.zonas_alarma || [])) {
         lineas.push(`<div class="zona-line alarma">${bdIcon('alert',16)} <strong>${nom(z)}</strong> <span style="opacity:.85">(Alarma)</span>${verBtn(z)}</div>`)
       }
       for (const z of (pn.zonas_abiertas || [])) {
+        if (bypassSet.has(Number(z))) continue
         lineas.push(`<div class="zona-line abierta">${bdIcon('alert',16)} <strong>${nom(z)}</strong> <span style="opacity:.85">(Abierta)</span>${verBtn(z)}</div>`)
       }
-      for (const z of (pn.zonas_bypass || [])) {
-        lineas.push(`<div class="zona-line bypass">${bdIcon('ban',16)} <strong>${nom(z)}</strong> <span style="opacity:.85">(Anulada)</span></div>`)
+      for (const z of Array.from(bypassSet).sort((a,b) => a - b)) {
+        lineas.push(`<div class="zona-line bypass">${bdIcon('check',16)} <strong>${nom(z)}</strong> <span style="opacity:.9">(Anulada)</span></div>`)
       }
       zonasHtml = `<div class="mod-card" style="gap:6px">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
@@ -1778,6 +1781,60 @@ function mostrarAlertaLimen(titulo, mensaje, tipo = '') {
   m.classList.add('show')
 }
 
+window._bypassExpiry = {}
+let _bypassTimerId = null
+
+function _getZonasPreAnuladas() {
+  const ahora = Date.now()
+  const activas = []
+  for (const [k, exp] of Object.entries(window._bypassExpiry || {})) {
+    if (exp > ahora) activas.push(Number(k))
+    else delete window._bypassExpiry[k]
+  }
+  return activas.sort((a, b) => a - b)
+}
+
+function _getBypassSecsRest() {
+  const ahora = Date.now()
+  let maxExp = 0
+  for (const exp of Object.values(window._bypassExpiry || {})) {
+    if (exp > maxExp) maxExp = exp
+  }
+  return maxExp > ahora ? Math.ceil((maxExp - ahora) / 1000) : 0
+}
+
+function _marcarZonaPreAnulada(z) {
+  const exp = Date.now() + 30000
+  // Renovar los 30s de todas las zonas ya pre-anuladas + la nueva
+  for (const k of Object.keys(window._bypassExpiry || {})) {
+    if (window._bypassExpiry[k] > Date.now()) window._bypassExpiry[k] = exp
+    else delete window._bypassExpiry[k]
+  }
+  window._bypassExpiry[Number(z)] = exp
+  _iniciarTimerBypass()
+}
+
+function _limpiarPreAnuladas() {
+  window._bypassExpiry = {}
+  if (_bypassTimerId) { clearTimeout(_bypassTimerId); _bypassTimerId = null }
+}
+
+function _iniciarTimerBypass() {
+  if (_bypassTimerId) clearTimeout(_bypassTimerId)
+  _bypassTimerId = setTimeout(() => {
+    _bypassTimerId = null
+    const zonasVencidas = Object.keys(window._bypassExpiry || {}).map(Number).sort((a, b) => a - b)
+    window._bypassExpiry = {}
+    if (zonasVencidas.length) {
+      const msg = zonasVencidas.length === 1
+        ? `Zona ${zonasVencidas[0]} rehabilitada por tiempo agotado`
+        : `Zonas ${zonasVencidas.join(', ')} rehabilitadas por tiempo agotado`
+      toast(msg, 'err')
+      if (document.getElementById('alarma-shell')) abrirModuloAlarma(true, true)
+    }
+  }, 30000)
+}
+
 function pedirAnularZona() {
   const m = document.getElementById('limen-modal')
   const box = document.getElementById('lm-box')
@@ -1785,32 +1842,43 @@ function pedirAnularZona() {
   box.className = 'lm-box warn'
   document.getElementById('lm-title').textContent = 'Anular Zona (Bypass)'
   const nombres = window._ultimaZonasNombres || {}
-  const abiertas = window._ultimaZonasAbiertas || []
-  const sugeridas = new Set(abiertas.map(Number))
+  const abiertas = (window._ultimaZonasAbiertas || []).map(Number)
+  const anuladas = new Set([...(window._ultimaZonasBypass || []).map(Number), ..._getZonasPreAnuladas()])
+  const sugeridas = new Set([...abiertas, ...anuladas])
   Object.keys(nombres).forEach(k => { const n = Number(k); if (n >= 1 && n <= 48) sugeridas.add(n) })
   const esc = s => String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
   const listaBtns = Array.from(sugeridas).sort((a,b) => {
-    const aAb = abiertas.includes(a) ? 0 : 1
-    const bAb = abiertas.includes(b) ? 0 : 1
-    return aAb !== bAb ? aAb - bAb : a - b
+    const aPend = (abiertas.includes(a) && !anuladas.has(a)) ? 0 : (anuladas.has(a) ? 1 : 2)
+    const bPend = (abiertas.includes(b) && !anuladas.has(b)) ? 0 : (anuladas.has(b) ? 1 : 2)
+    return aPend !== bPend ? aPend - bPend : a - b
   }).map(z => {
+    const yaAnulada = anuladas.has(z)
     const ab = abiertas.includes(z)
     const nm = nombres[String(z)] ? `Zona ${z} — ${esc(nombres[String(z)])}` : `Zona ${z}`
+    if (yaAnulada) {
+      return `<div class="mod-btn success" style="justify-content:space-between;min-height:48px;font-size:15px;opacity:.78;pointer-events:none;cursor:default">
+        <span>${bdIcon('check',16)} ${nm}</span>
+        <span style="font-size:12px;font-weight:800">ANULADA</span>
+      </div>`
+    }
     return `<button class="mod-btn ${ab ? 'danger' : 'secondary'}" style="justify-content:space-between;min-height:48px;font-size:15px" onclick="confirmarBypassZona(${z})">
       <span>${nm}</span>
-      <span style="font-size:12px;opacity:.85">${ab ? 'ABIERTA' : 'ANULAR'}</span>
+      <span style="font-size:12px;opacity:.9">${ab ? 'ABIERTA · ANULAR' : 'ANULAR'}</span>
     </button>`
   }).join('')
+  const quedanAbiertas = abiertas.some(z => !anuladas.has(z))
+  const listoParaArmar = !quedanAbiertas && anuladas.size > 0
   document.getElementById('lm-body').innerHTML = `
     ${listaBtns ? `<div class="lm-zones">${listaBtns}</div>` : ''}
     <div style="font-size:13px;color:var(--muted);margin-top:${listaBtns ? '6px' : '0'}">O ingresá el número de zona (1 a 48):</div>
     <input id="lm-bypass-num" class="lm-input" type="number" inputmode="numeric" min="1" max="48" placeholder="Ej: 1, 2, 25...">
     <div id="lm-bypass-err" style="font-size:13px;color:var(--red);min-height:16px"></div>
   `
-  document.getElementById('lm-actions').innerHTML = `
-    <button class="mod-btn secondary" style="flex:1" onclick="sfxTap();cerrarLimenModal()">Cancelar</button>
-    <button class="mod-btn" style="flex:1" onclick="confirmarBypassInput()">Anular</button>
-  `
+  document.getElementById('lm-actions').innerHTML = listoParaArmar
+    ? `<button class="mod-btn secondary" style="flex:1" onclick="sfxTap();cerrarLimenModal()">Cerrar</button>
+       <button class="mod-btn danger" style="flex:1" onclick="sfxTap();cerrarLimenModal();comandoAlarma('armar')">ACTIVAR AHORA</button>`
+    : `<button class="mod-btn secondary" style="flex:1" onclick="sfxTap();cerrarLimenModal()">Cancelar</button>
+       <button class="mod-btn" style="flex:1" onclick="confirmarBypassInput()">Anular</button>`
   m.classList.add('show')
 }
 
@@ -1972,10 +2040,10 @@ async function comandoAlarma(accion, extra = {}) {
       abrirModuloAlarma(true, true)
       return
     }
-    if (accion === 'armar') { sfxArm(); dispararBarridoEstado('red') }
-    else if (accion === 'parcial') { sfxArm(); dispararBarridoEstado('violet') }
-    else if (accion === 'desarmar') { sfxDisarm(); dispararBarridoEstado('green') }
-    else if (accion === 'bypass') { sfxPgm(); dispararBarridoEstado('amber') }
+    if (accion === 'armar') { _limpiarPreAnuladas(); sfxArm(); dispararBarridoEstado('red') }
+    else if (accion === 'parcial') { _limpiarPreAnuladas(); sfxArm(); dispararBarridoEstado('violet') }
+    else if (accion === 'desarmar') { _limpiarPreAnuladas(); sfxDisarm(); dispararBarridoEstado('green') }
+    else if (accion === 'bypass') { if (extra.zona) _marcarZonaPreAnulada(extra.zona); sfxPgm(); dispararBarridoEstado('amber') }
     else if (accion === 'pgm') { sfxPgm(); dispararBarridoEstado('violet') }
     else beepOk()
     toast(d.accion || 'Comando ejecutado', 'ok')

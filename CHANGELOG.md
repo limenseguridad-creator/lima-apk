@@ -1,5 +1,12 @@
 # Changelog — Limen One
 
+## Build 80 — 2026-12-13
+### Polish & UX: Fix posición de avisos (`#toast`) + Confirmación limpia de Bypass (30s) sin cuenta regresiva
+- **Fix `#toast`:** corregido `position: fixed !important; z-index: 999` para que los avisos flotantes verdes/rojos aparezcan siempre abajo sobre cualquier pantalla (eliminado el recuadro verde asomado arriba al cambiar el PIN).
+- **Confirmación de Bypass limpia (ventana 30s):** al anular una zona, pasa a estado `ANULADA` (bloqueada en verde, sin volver a ofrecer el botón rojo de anular ni duplicarse como abierta en *Estado de zonas*). Si ya se anularon todas las zonas abiertas, el modal ofrece **`ACTIVAR AHORA`** directo.
+- **Aviso corto por tiempo agotado:** sin cuenta regresiva visible; si vencen los 30s sin armar, la zona se rehabilita sola y muestra el aviso corto *"Zona X rehabilitada por tiempo agotado"*.
+- **Regla permanente en `AGENTS.md`:** documentada la salida con doble toque en Atrás para todas las APKs de Limen Seguridad.
+
 ## Build 79 — 2026-12-13
 ### Features & Polish: Clave personal del panel (Mi PIN) + Botón Silenciar Sirena en Home + Estética LIMEN 45° en Pánico + Doble toque Atrás para salir
 - **Clave personal del panel (PIN de usuario):** nueva opción en **Configuración (`⚙️`)** y acceso rápido **`Clave` / `Mi PIN`** en **Mi Alarma** para que cada usuario ingrese su propia clave de la central (4–6 dígitos) y opere con sus permisos personales en todos los comandos (armar, noche, bypass, PGM, pánico y sirena).
