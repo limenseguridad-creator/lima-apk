@@ -1,5 +1,10 @@
 # Changelog — Limen One
 
+## Build 85 — 2026-12-14
+### Fix: Scroll real en Alertas y Detecciones (sin tarjetas aplastadas) + Reproducción de clips 10s
+- **Scroll fluido en módulos (`#modulo-body`):** agregado `#modulo-body > * { flex-shrink: 0 }` y `min-height: 0; -webkit-overflow-scrolling: touch` para que las tarjetas de Alertas, Notificaciones, Alarma e Historial mantengan su altura real y scrolleen sin aplastarse.
+- **Clips de alerta (10s):** agregado `muted` y `preload="auto"` al reproductor `<video>` para reproducción inmediata en Android WebView (en conjunto con el fix de grabación H.264 en `limen-ai`).
+
 ## Build 84 — 2026-12-14
 ### Security: Limpieza de placeholder en modal de PIN y regla permanente de privacidad
 - Reemplazado el placeholder del modal de clave personal del panel por valor genérico (`Ej: 1234`) y auditados todos los campos de entrada de la app.

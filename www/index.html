@@ -261,7 +261,8 @@ body.st-panico    .sc-ico svg{stroke:var(--orange)}
 #modulo-header{flex-shrink:0;display:flex;align-items:center;justify-content:space-between;padding:calc(var(--safe-t) + 16px) 20px 14px;border-bottom:1px solid var(--border);background:var(--bg2)}
 #modulo-titulo{font-size:17px;font-weight:800;color:var(--pL);letter-spacing:1.5px;text-transform:uppercase}
 #modulo-header button{background:var(--bg3);border:1px solid var(--border2);color:var(--text);border-radius:10px;width:40px;height:40px;cursor:pointer;font-size:20px;display:flex;align-items:center;justify-content:center}
-#modulo-body{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:14px}
+#modulo-body{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:16px;display:flex;flex-direction:column;gap:14px}
+#modulo-body>*{flex-shrink:0}
 .mod-card{background:var(--bg2);border:1px solid var(--border2);border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:10px}
 .mod-card-row{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .mod-estado-badge{padding:8px 18px;border-radius:20px;font-size:17px;font-weight:800;letter-spacing:1px;text-transform:uppercase}
@@ -3597,7 +3598,7 @@ function verClipAlerta(clipUrl, titulo) {
     '<div style="width:100%;max-width:560px;background:rgba(129,140,248,0.42);clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,14px 100%,0 calc(100% - 14px));padding:1px">' +
       '<div style="background:#0f1520;clip-path:polygon(0 0,calc(100% - 13.6px) 0,100% 13.6px,100% 100%,13.6px 100%,0 calc(100% - 13.6px));padding:14px">' +
         '<div style="font-family:Michroma,sans-serif;font-size:12px;color:#a5b4fc;margin-bottom:10px;letter-spacing:1px">' + (titulo || 'CLIP DE ALERTA (10s)') + '</div>' +
-        '<video src="' + fullUrl + '" controls autoplay playsinline style="width:100%;aspect-ratio:16/9;background:#000;object-fit:fill"></video>' +
+        '<video src="' + fullUrl + '" controls autoplay muted playsinline preload="auto" style="width:100%;aspect-ratio:16/9;background:#000;object-fit:fill"></video>' +
         '<button class="mod-btn secondary" style="width:100%;margin-top:10px;min-height:48px" onclick="document.getElementById(\'limen-clip-overlay\').remove()">Cerrar clip</button>' +
       '</div>' +
     '</div>'
