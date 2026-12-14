@@ -3502,6 +3502,41 @@ function mostrarHeadsUpAlerta(a) {
   _ahuTimer = setTimeout(() => el.classList.remove('show'), 7000)
 }
 
+let _alertaFiltroActual = 'all'
+
+function _getAlertasHistLocal() {
+  try {
+    const raw = JSON.parse(localStorage.getItem('limen_alertas_hist') || '[]')
+    return Array.isArray(raw) ? raw : []
+  } catch { return [] }
+}
+
+function _mergeAlertasHistLocal(nuevas) {
+  const prev = _getAlertasHistLocal()
+  const seen = new Set()
+  const merged = []
+  const keyOf = a => `${a.timestamp || ''}|${a.sn || ''}|${a.channel || ''}|${a.eventCode || ''}|${a.eventType || ''}`
+  for (const a of [...(Array.isArray(nuevas) ? nuevas : []), ...prev]) {
+    if (!a) continue
+    const k = keyOf(a)
+    if (seen.has(k)) continue
+    seen.add(k)
+    merged.push(a)
+  }
+  merged.sort((a, b) => new Date(b.timestamp || 0).getTime() - new Date(a.timestamp || 0).getTime())
+  const trimmed = merged.slice(0, 120)
+  try { localStorage.setItem('limen_alertas_hist', JSON.stringify(trimmed)) } catch {}
+  return trimmed
+}
+
+function _categoriaAlerta(a) {
+  const ec = String(a?.eventCode || '').toLowerCase()
+  const et = String(a?.eventType || '').toLowerCase()
+  if (ec === 'alarm' || ec === 'panico' || et.includes('alarma') || et.includes('pánico') || et.includes('panico') || et.includes('disparo')) return 'alarma'
+  if (ec === 'gps' || et.includes('gps') || et.includes('vehículo') && !a.camId) return 'gps'
+  return 'camara'
+}
+
 async function cargarBadgeAlertas(silencioso = false) {
   try {
     const tk = getToken()
@@ -3511,6 +3546,7 @@ async function cargarBadgeAlertas(silencioso = false) {
     })
     const d = await r.json().catch(() => ({}))
     const rows = Array.isArray(d.alertas) ? d.alertas : []
+    if (rows.length) _mergeAlertasHistLocal(rows)
     const lastSeen = Number(localStorage.getItem('lima_alert_last_seen') || 0)
     const unread = rows.filter(a => Number(a.id) > lastSeen).length
     const badge = document.getElementById('alert-badge')
@@ -3543,12 +3579,78 @@ async function verCamaraDesdeAlerta(camId) {
   if (camId) setTimeout(() => { if (typeof playCamera === 'function') playCamera(camId) }, 350)
 }
 
+function setFiltroAlertas(filtro) {
+  sfxTap()
+  _alertaFiltroActual = filtro || 'all'
+  renderListaAlertasSeguridad(_getAlertasHistLocal())
+}
+
+function renderListaAlertasSeguridad(allRows) {
+  const esc = s => String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')
+  const rows = Array.isArray(allRows) ? allRows : []
+  const cCam = rows.filter(a => _categoriaAlerta(a) === 'camara').length
+  const cAla = rows.filter(a => _categoriaAlerta(a) === 'alarma').length
+  const cGps = rows.filter(a => _categoriaAlerta(a) === 'gps').length
+  const filtradas = _alertaFiltroActual === 'all'
+    ? rows
+    : rows.filter(a => _categoriaAlerta(a) === _alertaFiltroActual)
+
+  const chip = (key, lbl, count) => {
+    const act = _alertaFiltroActual === key
+    return `<button class="mod-btn ${act ? '' : 'secondary'} compact" style="flex:1;min-height:40px;padding:6px 8px;font-size:13px" onclick="setFiltroAlertas('${key}')">${lbl}${count > 0 ? ' (' + count + ')' : ''}</button>`
+  }
+  const filtrosHtml = `<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:4px">
+    ${chip('all', 'Todas', rows.length)}
+    ${chip('camara', 'C&aacute;maras', cCam)}
+    ${chip('alarma', 'Alarma', cAla)}
+    ${cGps > 0 ? chip('gps', 'GPS', cGps) : ''}
+  </div>`
+
+  if (!filtradas.length) {
+    const vacioTxt = rows.length
+      ? 'No hay alertas en esta categoría.'
+      : 'Acá quedan guardadas las detecciones de cámaras y disparos de alarma para consultarlas cuando quieras.'
+    document.getElementById('modulo-body').innerHTML = filtrosHtml +
+      `<div class="mod-card" style="text-align:center;padding:30px 18px"><div style="font-size:18px;font-weight:700;color:var(--text);margin-bottom:6px">Sin alertas en esta vista</div><div style="font-size:15px;color:var(--text2)">${vacioTxt}</div></div>`
+    return
+  }
+
+  const cardsHtml = filtradas.map(a => {
+    const dt = a.timestamp ? new Date(a.timestamp) : null
+    const hora = dt ? dt.toLocaleString('es-AR', { day:'2-digit', month:'2-digit', hour:'2-digit', minute:'2-digit' }) : ''
+    const cat = _categoriaAlerta(a)
+    const tipoCls = (cat === 'alarma' || a.eventCode === 'human' || a.eventCode === 'ivs') ? 'tipo-mora' : 'tipo-alerta'
+    const imgHtml = a.image
+      ? `<img class="notif-img" src="${esc(a.image)}" alt="" onclick="abrirUrlExterna('${esc(a.image)}')" onerror="this.style.display='none'" loading="lazy">`
+      : ''
+    const verCamBtn = a.camId
+      ? `<button class="mod-btn" style="margin-top:6px;min-height:46px;font-size:14px" onclick="verCamaraDesdeAlerta(${Number(a.camId)})">${bdIcon('eye',16)} Ver cámara en vivo</button>`
+      : ''
+    return `<div class="notif-card ${tipoCls}">
+      ${imgHtml}
+      <div class="notif-inner">
+        <div class="notif-top">
+          <span class="notif-tag">${esc(a.eventType || 'Detección')}</span>
+          <span class="notif-date">${hora}</span>
+        </div>
+        <div class="notif-title">${esc(a.camName || ('Canal ' + a.channel))}</div>
+        <div class="notif-body">${cat === 'alarma' ? 'Zona ' + Number(a.channel || 1) : 'Canal ' + Number(a.channel || 1)}${a.clienteNombre ? ' · ' + esc(a.clienteNombre) : ''}</div>
+        ${verCamBtn}
+      </div>
+    </div>`
+  }).join('')
+
+  document.getElementById('modulo-body').innerHTML = filtrosHtml + cardsHtml
+}
+
 async function abrirAlertasSeguridad() {
   sfxTap()
   document.getElementById('alert-heads-up')?.classList.remove('show')
   document.getElementById('modulo-titulo').textContent = 'Alertas y Detecciones'
-  document.getElementById('modulo-body').innerHTML = '<div class="mod-card" style="text-align:center;padding:28px;font-size:16px;color:var(--text2)">Cargando alertas recientes...</div>'
   document.getElementById('modulo-panel').classList.add('show')
+  const cached = _getAlertasHistLocal()
+  if (cached.length) renderListaAlertasSeguridad(cached)
+  else document.getElementById('modulo-body').innerHTML = '<div class="mod-card" style="text-align:center;padding:28px;font-size:16px;color:var(--text2)">Cargando alertas...</div>'
   try {
     const r = await fetch(API_BASE + '/api/alertas-seguridad', {
       headers: { Authorization: 'Bearer ' + (getToken() || '') }
@@ -3561,38 +3663,16 @@ async function abrirAlertasSeguridad() {
         localStorage.setItem('lima_alert_last_seen', String(maxId))
         _ultimoAlertaNotificado = Math.max(_ultimoAlertaNotificado, maxId)
       }
-      document.getElementById('alert-badge')?.classList.remove('show')
-      document.getElementById('btn-alert-hdr')?.classList.remove('has-new')
     }
-    if (!rows.length) {
-      document.getElementById('modulo-body').innerHTML = '<div class="mod-card" style="text-align:center;padding:30px 18px"><div style="font-size:18px;font-weight:700;color:var(--text);margin-bottom:6px">Sin alertas recientes</div><div style="font-size:15px;color:var(--text2)">Acá aparecen en vivo las detecciones de humanos, vehículos e intrusiones de tus cámaras Dahua (últimos 30 min).</div></div>'
-      return
-    }
-    const esc = s => String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')
-    document.getElementById('modulo-body').innerHTML = rows.map(a => {
-      const hora = a.timestamp ? new Date(a.timestamp).toLocaleTimeString('es-AR', { hour:'2-digit', minute:'2-digit', second:'2-digit' }) : ''
-      const tipoCls = a.eventCode === 'human' || a.eventCode === 'ivs' ? 'tipo-mora' : 'tipo-alerta'
-      const imgHtml = a.image
-        ? `<img class="notif-img" src="${esc(a.image)}" alt="" onclick="abrirUrlExterna('${esc(a.image)}')" onerror="this.style.display='none'" loading="lazy">`
-        : ''
-      const verCamBtn = a.camId
-        ? `<button class="mod-btn" style="margin-top:6px;min-height:46px;font-size:14px" onclick="verCamaraDesdeAlerta(${Number(a.camId)})">${bdIcon('eye',16)} Ver cámara en vivo</button>`
-        : ''
-      return `<div class="notif-card ${tipoCls}">
-        ${imgHtml}
-        <div class="notif-inner">
-          <div class="notif-top">
-            <span class="notif-tag">${esc(a.eventType || 'Detección')}</span>
-            <span class="notif-date">${hora}</span>
-          </div>
-          <div class="notif-title">${esc(a.camName || ('Canal ' + a.channel))}</div>
-          <div class="notif-body">Canal ${Number(a.channel || 1)}${a.clienteNombre ? ' · ' + esc(a.clienteNombre) : ''}</div>
-          ${verCamBtn}
-        </div>
-      </div>`
-    }).join('')
+    // Solo apaga el globito de alerta sin borrar el listado
+    document.getElementById('alert-badge')?.classList.remove('show')
+    document.getElementById('btn-alert-hdr')?.classList.remove('has-new')
+    const merged = _mergeAlertasHistLocal(rows)
+    renderListaAlertasSeguridad(merged)
   } catch {
-    document.getElementById('modulo-body').innerHTML = '<div class="mod-card" style="text-align:center;padding:24px;font-size:16px;color:var(--red)">No se pudieron cargar las alertas.</div>'
+    if (!cached.length) {
+      document.getElementById('modulo-body').innerHTML = '<div class="mod-card" style="text-align:center;padding:24px;font-size:16px;color:var(--red)">No se pudieron cargar las alertas.</div>'
+    }
   }
 }
 

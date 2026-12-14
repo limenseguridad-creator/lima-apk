@@ -1,5 +1,10 @@
 # Changelog — Limen One
 
+## Build 82 — 2026-12-14
+### Feature Alertas: Historial persistente (no se borran al leer) + Filtros por categoría (Todas / Cámaras / Alarma / GPS)
+- **Historial persistente en dispositivo:** las alertas recibidas se guardan en `limen_alertas_hist` (últimas 120 con fecha y hora); al abrir el Hexágono solo se apaga el globito/pulso de alerta nueva sin borrar el listado (y retención ampliada a 24h en `limen-ai`).
+- **Filtros LIMEN 45° arriba del listado:** botones rápidos **`Todas`**, **`Cámaras`**, **`Alarma`** (y **`GPS`** si existen eventos) con contador en cada pestaña.
+
 ## Build 81 — 2026-12-14
 ### Polish Cámaras: Estiramiento horizontal 16:9 sin recorte + Vista exclusiva borde a borde al seleccionar cámara
 - **Formato 16:9 sin recorte (`object-fit: fill !important`):** eliminado el viejo `object-fit: cover` duplicado que recortaba las cámaras; el stream 4:3 anamórfico del DVR Dahua ahora se estira horizontalmente a 16:9 completo en tarjetas, miniaturas y pantalla completa (`100vw`).
