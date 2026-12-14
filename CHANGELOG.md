@@ -1,5 +1,10 @@
 # Changelog — Limen One
 
+## Build 83 — 2026-12-14
+### Feature: VoIP con TURN propio (`turn.limenseguridad.com`) + Visor de Clips de Alerta (10s)
+- **VoIP TURN propio:** reemplazado el relay público `openrelay.metered.ca` por `_obtenerIceServers()` conectado a `GET /api/voip/ice-servers` (Coturn HMAC-SHA1 efímero en `turn.limenseguridad.com:3478/5349` con fallback STUN).
+- **Clips de video en Alertas:** agregado botón **`Ver clip 10s`** con modal táctico LIMEN 45° (`verClipAlerta`) para reproducir los clips grabados automáticamente por `limen-ai` ante disparos o detecciones.
+
 ## Build 82 — 2026-12-14
 ### Feature Alertas: Historial persistente (no se borran al leer) + Filtros por categoría (Todas / Cámaras / Alarma / GPS)
 - **Historial persistente en dispositivo:** las alertas recibidas se guardan en `limen_alertas_hist` (últimas 120 con fecha y hora); al abrir el Hexágono solo se apaga el globito/pulso de alerta nueva sin borrar el listado (y retención ampliada a 24h en `limen-ai`).

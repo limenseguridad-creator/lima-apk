@@ -2716,21 +2716,27 @@ async function _contestarVoip() {
     // Mismo constraint que la grabacion de voz (que funciona en este dispositivo).
     _voipStream = await navigator.mediaDevices.getUserMedia({ audio: true })
     console.log('[VoIP] getUserMedia OK')
-    _voipPc = new RTCPeerConnection({
-      iceServers: [
-        { urls: 'stun:stun.l.google.com:19302' },
-        { urls: 'stun:stun1.l.google.com:19302' },
-        {
-          urls: [
-            'turn:openrelay.metered.ca:80',
-            'turn:openrelay.metered.ca:443',
-            'turn:openrelay.metered.ca:443?transport=tcp'
-          ],
-          username: 'openrelayproject',
-          credential: 'openrelayproject'
+    // Obtener servidores ICE/TURN propios (Coturn HMAC efímero) con fallback seguro
+    async function _obtenerIceServers() {
+      try {
+        var r = await fetch(API_BASE + '/api/voip/ice-servers', {
+          headers: token ? { 'Authorization': 'Bearer ' + token } : {}
+        })
+        if (r.ok) {
+          var d = await r.json()
+          if (d && Array.isArray(d.iceServers) && d.iceServers.length) return d.iceServers
         }
+      } catch (err) {
+        console.warn('[VoIP] ICE dinámico no disponible, usando fallback STUN/TURN Limen:', err && err.message)
+      }
+      return [
+        { urls: 'stun:turn.limenseguridad.com:3478' },
+        { urls: 'stun:stun.l.google.com:19302' },
+        { urls: 'stun:stun1.l.google.com:19302' }
       ]
-    })
+    }
+    var iceServers = await _obtenerIceServers()
+    _voipPc = new RTCPeerConnection({ iceServers: iceServers })
     _voipStream.getTracks().forEach(t => _voipPc.addTrack(t, _voipStream))
     _voipPc.onicecandidate = (e) => {
       if (e.candidate && _voipSocket) {
@@ -3579,6 +3585,25 @@ async function verCamaraDesdeAlerta(camId) {
   if (camId) setTimeout(() => { if (typeof playCamera === 'function') playCamera(camId) }, 350)
 }
 
+function verClipAlerta(clipUrl, titulo) {
+  sfxTap()
+  const fullUrl = clipUrl.startsWith('http') ? clipUrl : (API_BASE + clipUrl)
+  const existing = document.getElementById('limen-clip-overlay')
+  if (existing) existing.remove()
+  const ov = document.createElement('div')
+  ov.id = 'limen-clip-overlay'
+  ov.style.cssText = 'position:fixed;inset:0;z-index:10040;background:rgba(5,7,14,0.94);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:18px;gap:12px'
+  ov.innerHTML =
+    '<div style="width:100%;max-width:560px;background:rgba(129,140,248,0.42);clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,14px 100%,0 calc(100% - 14px));padding:1px">' +
+      '<div style="background:#0f1520;clip-path:polygon(0 0,calc(100% - 13.6px) 0,100% 13.6px,100% 100%,13.6px 100%,0 calc(100% - 13.6px));padding:14px">' +
+        '<div style="font-family:Michroma,sans-serif;font-size:12px;color:#a5b4fc;margin-bottom:10px;letter-spacing:1px">' + (titulo || 'CLIP DE ALERTA (10s)') + '</div>' +
+        '<video src="' + fullUrl + '" controls autoplay playsinline style="width:100%;aspect-ratio:16/9;background:#000;object-fit:fill"></video>' +
+        '<button class="mod-btn secondary" style="width:100%;margin-top:10px;min-height:48px" onclick="document.getElementById(\'limen-clip-overlay\').remove()">Cerrar clip</button>' +
+      '</div>' +
+    '</div>'
+  document.body.appendChild(ov)
+}
+
 function setFiltroAlertas(filtro) {
   sfxTap()
   _alertaFiltroActual = filtro || 'all'
@@ -3623,6 +3648,9 @@ function renderListaAlertasSeguridad(allRows) {
     const imgHtml = a.image
       ? `<img class="notif-img" src="${esc(a.image)}" alt="" onclick="abrirUrlExterna('${esc(a.image)}')" onerror="this.style.display='none'" loading="lazy">`
       : ''
+    const verClipBtn = a.clipUrl
+      ? `<button class="mod-btn secondary" style="margin-top:6px;min-height:46px;font-size:14px" onclick="verClipAlerta('${esc(a.clipUrl)}','${esc(a.eventType || 'Clip de alerta')}')">${bdIcon('play',16)} Ver clip 10s</button>`
+      : ''
     const verCamBtn = a.camId
       ? `<button class="mod-btn" style="margin-top:6px;min-height:46px;font-size:14px" onclick="verCamaraDesdeAlerta(${Number(a.camId)})">${bdIcon('eye',16)} Ver cámara en vivo</button>`
       : ''
@@ -3635,7 +3663,7 @@ function renderListaAlertasSeguridad(allRows) {
         </div>
         <div class="notif-title">${esc(a.camName || ('Canal ' + a.channel))}</div>
         <div class="notif-body">${cat === 'alarma' ? 'Zona ' + Number(a.channel || 1) : 'Canal ' + Number(a.channel || 1)}${a.clienteNombre ? ' · ' + esc(a.clienteNombre) : ''}</div>
-        ${verCamBtn}
+        <div style="display:flex;gap:8px;flex-wrap:wrap">${verClipBtn}${verCamBtn}</div>
       </div>
     </div>`
   }).join('')
