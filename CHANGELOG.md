@@ -1,5 +1,9 @@
 # Changelog — Limen One
 
+## Build 87 — 2026-12-14
+### Feature: Conexión VoIP / PTT inmediata (sin espera de 5s)
+- **VoIP / PTT (`voipAtender`):** eliminada la cuenta regresiva previa de 5 segundos para conectar el audio inmediatamente (`_contestarVoip()`) sobre fondo oficial LIMEN (`#080b14`).
+
 ## Build 86 — 2026-12-14
 ### Feature: Caché local de capturas en el celular (IndexedDB, 7 días) + Borrado individual y total de notificaciones
 - **Capturas locales en el teléfono (`IndexedDB` `limen_snaps_db`):** las fotos de alertas de cámaras se descargan y guardan localmente (hasta 100 capturas, vencimiento automático a los 7 días), permitiendo verlas y abrirlas en visor interno LIMEN 45° incluso después de que el servidor las elimina a los 15 minutos.

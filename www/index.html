@@ -2656,41 +2656,17 @@ function voipAtender(data) {
   if (micStream) { try { micStream.getTracks().forEach(function(t) { t.stop() }) } catch {} ; micStream = null }
   if (grabando && mediaRecorder) { try { mediaRecorder.stop() } catch {} ; grabando = false }
 
-  var secs = 5
   var overlay = document.getElementById('voip-overlay')
   if (!overlay) {
     overlay = document.createElement('div')
     overlay.id = 'voip-overlay'
-    overlay.style.cssText = 'position:fixed;inset:0;z-index:9999;background:#0a0008;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px'
+    overlay.style.cssText = 'position:fixed;inset:0;z-index:9999;background:#080b14;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px'
     document.body.appendChild(overlay)
   }
-
-  function renderContador(n) {
-    overlay.innerHTML =
-      '<div style="width:100%;text-align:center;background:rgba(239,68,68,.18);border:2px solid rgba(239,68,68,.7);border-radius:16px;padding:20px 16px;margin-bottom:4px">' +
-        '<div style="font-size:13px;font-weight:800;letter-spacing:2px;color:#ef4444;text-transform:uppercase;margin-bottom:6px">⚠ EMERGENCIA — LIMEN SEGURIDAD ⚠</div>' +
-        '<div style="font-size:15px;font-weight:700;color:#fff;margin-bottom:4px">Un operador lo está contactando</div>' +
-        '<div style="font-size:12px;color:rgba(255,255,255,.6)">Identificará el problema y coordinará la ayuda</div>' +
-      '</div>' +
-      '<div style="font-size:64px;font-weight:900;color:#ef4444;font-variant-numeric:tabular-nums;line-height:1">' + n + '</div>' +
-      '<div style="font-size:11px;color:rgba(255,255,255,.45)">Atendiendo automáticamente en ' + n + ' segundo' + (n!==1?'s':'') + '...</div>' +
-      '<button onclick="_contestarVoip()" style="width:100%;background:#ef4444;border:none;color:#fff;padding:20px;border-radius:14px;font-size:18px;font-weight:800;cursor:pointer;letter-spacing:.5px">📲 ATENDER AHORA</button>' +
-      '<button onclick="_rechazarVoip()" style="width:100%;background:transparent;border:1px solid rgba(255,255,255,.2);color:rgba(255,255,255,.5);padding:12px;border-radius:14px;font-size:13px;cursor:pointer">Colgar / Rechazar</button>'
-  }
-
   overlay.style.display = 'flex'
-  renderContador(secs)
 
-  _voipCountdownTimer = setInterval(function() {
-    secs--
-    if (secs <= 0) {
-      clearInterval(_voipCountdownTimer)
-      _voipCountdownTimer = null
-      _contestarVoip()
-    } else {
-      renderContador(secs)
-    }
-  }, 1000)
+  // Conexión PTT inmediata (sin temporizador de 5 segundos)
+  _contestarVoip()
 }
 
 function _rechazarVoip() {
