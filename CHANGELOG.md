@@ -1,5 +1,10 @@
 # Changelog — Limen One
 
+## Build 84 — 2026-12-14
+### Security: Limpieza de placeholder en modal de PIN y regla permanente de privacidad
+- Reemplazado el placeholder del modal de clave personal del panel por valor genérico (`Ej: 1234`) y auditados todos los campos de entrada de la app.
+- Agregada en `AGENTS.md` la regla permanente de cero datos reales en placeholders, ejemplos, código o commits.
+
 ## Build 83 — 2026-12-14
 ### Feature: VoIP con TURN propio (`turn.limenseguridad.com`) + Visor de Clips de Alerta (10s)
 - **VoIP TURN propio:** reemplazado el relay público `openrelay.metered.ca` por `_obtenerIceServers()` conectado a `GET /api/voip/ice-servers` (Coturn HMAC-SHA1 efímero en `turn.limenseguridad.com:3478/5349` con fallback STUN).

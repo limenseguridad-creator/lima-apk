@@ -10,4 +10,5 @@ Seguir siempre el Sistema de Diseño LIMEN:
 - **Íconos y Logos:** Lucide SVG (`stroke-width: 2`), cero emojis genéricos. Logos SIEMPRE en **PNG transparente real (RGBA)** sin fondo cuadrado (nunca JPG con fondo ni `mix-blend-mode`), siempre sobre fondos negros/oscuros (`#05070e` / `--bg`) fieles a la estética LIMEN.
 - **Accesibilidad:** tipografía grande, teclas PIN instantáneas (`onpointerdown`) y sonidos piezo agudos.
 - **Navegación Android (Atrás):** cerrar primero overlays/modales/módulos abiertos; en la pantalla principal (Home), exigir **doble toque en Atrás** (*"Volvé a presionar atrás para salir"* en ventana de ~2.5s) para salir (`exitApp()`).
+- **Seguridad y Privacidad:** PROHIBIDO incluir PINs, contraseñas, correos, cuentas, seriales o datos reales de clientes/admins en placeholders, ejemplos de UI, código fuente o commits; usar SIEMPRE ejemplos genéricos (`1234`, `usuario@ejemplo.com`, `0000`).
 - **Compilación:** NUNCA hacer `git push` ni disparar compilación automática sin preguntar primero al usuario si quiere agregar o modificar algo más.
