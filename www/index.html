@@ -307,9 +307,11 @@ body.st-panico    .sc-ico svg{stroke:var(--orange)}
 .tile-silenciar .tile-sub{font-size:13px;color:#fcd34d;font-weight:600}
 @keyframes panic-pulse{0%,100%{filter:brightness(1)}50%{filter:brightness(1.22)}}
 .cam-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.cam-grid.cam-solo{grid-template-columns:1fr;gap:0}
+.cam-grid.cam-solo .cam-card:not(.cam-expanded){display:none!important}
 .cam-card{background:var(--bg2);border:1px solid var(--border);overflow:hidden;transition:all .2s ease}
-.cam-card.cam-expanded{grid-column:1 / -1}
-.cam-header{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:8px 10px}
+.cam-card.cam-expanded{grid-column:1 / -1;width:calc(100% + 32px);margin-left:-16px;margin-right:-16px}
+.cam-header{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:8px 12px}
 .cam-name{font-size:13px;font-weight:700;color:var(--pL);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1;min-width:0}
 .cam-loc{font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:34%}
 .cam-actions{display:flex;align-items:center;gap:5px;flex-shrink:0}
@@ -317,17 +319,17 @@ body.st-panico    .sc-ico svg{stroke:var(--orange)}
 .cam-mini-btn::before{content:'';position:absolute;inset:1.5px;z-index:-1;background:var(--bg3);clip-path:var(--cut-sm-in);pointer-events:none}
 .cam-player-wrap{position:relative;width:100%;aspect-ratio:16/9;background:#000;display:flex;align-items:center;justify-content:center;overflow:hidden;touch-action:none}
 .cam-zoom-stage{width:100%;height:100%;display:flex;align-items:center;justify-content:center;transform-origin:center center;will-change:transform}
-.cam-video{width:100%;height:100%;object-fit:contain;background:#000}
+.cam-video{width:100%;height:100%;object-fit:fill!important;background:#000}
 #cam-fs-overlay{position:fixed;inset:0;z-index:990;background:#000;display:none;flex-direction:column;overflow:hidden}
 #cam-fs-overlay.show{display:flex}
 .cam-fs-bar{position:absolute;top:calc(var(--safe-t) + 10px);left:12px;right:12px;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:10px;pointer-events:none}
 .cam-fs-title{pointer-events:auto;font-family:var(--font-display);font-size:12px;letter-spacing:1.5px;color:var(--pL);background:rgba(8,11,20,.78);padding:8px 12px;clip-path:var(--cut-sm);border:1px solid rgba(129,140,248,.45);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cam-fs-ctrls{pointer-events:auto;display:flex;align-items:center;gap:8px}
 .cam-fs-stage{flex:1;width:100%;height:100%;display:flex;align-items:center;justify-content:center;overflow:hidden;touch-action:none}
+.cam-fs-stage .cam-zoom-stage{width:100vw;height:auto;max-width:100vw;max-height:100vh;aspect-ratio:16/9}
+.cam-fs-stage .cam-video{width:100%;height:100%;object-fit:fill!important;background:#000}
 .cam-zoom-pill{position:absolute;bottom:10px;left:10px;z-index:15;font-size:11px;font-weight:700;color:var(--pL);background:rgba(8,11,20,.78);padding:4px 9px;clip-path:var(--cut-sm);display:none;pointer-events:none}
 .cam-zoom-pill.show{display:block}
-.cam-player-wrap{position:relative;width:100%;aspect-ratio:16/9;background:#000;display:flex;align-items:center;justify-content:center}
-.cam-video{width:100%;height:100%;object-fit:cover}
 .cam-overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.4);z-index:10;pointer-events:auto}
 .cam-play-btn{background:rgba(129,140,248,.2);border:1px solid var(--p);color:var(--pL);border-radius:10px;padding:8px 14px;cursor:pointer;text-align:center;touch-action:manipulation}
 .cam-play-btn:active{background:rgba(129,140,248,.4)}
@@ -3684,6 +3686,8 @@ if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App
       return
     }
     if (document.getElementById('modulo-panel')?.classList.contains('show')) {
+      var soloGrid = document.querySelector('.cam-grid.cam-solo')
+      if (soloGrid) { salirVistaCamaraUnica(); return }
       cerrarModulo()
       return
     }
@@ -3826,7 +3830,7 @@ async function abrirModuloCamara() {
     var esc = function(s) { return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;') }
     window._camData = {}
     cams.forEach(function(c) { window._camData[c.id] = c })
-    mb.innerHTML = '<div class="cam-grid">' + cams.map(function(c) {
+    mb.innerHTML = '<button id="btn-cam-todas" class="mod-btn secondary" style="display:none;margin-bottom:10px" onclick="sfxTap();salirVistaCamaraUnica()">&larr; Ver todas las c&aacute;maras</button><div class="cam-grid" id="cam-grid-main">' + cams.map(function(c) {
       var thumbUrl = API_BASE + '/api/camaras/' + c.id + '/thumb.jpg?token=' + encodeURIComponent(token)
       return '<div class="cam-card" id="cam-' + c.id + '">' +
         '<div class="cam-header" onclick="seleccionarCamara(' + c.id + ')">' +
@@ -3837,7 +3841,7 @@ async function abrirModuloCamara() {
         '</div>' +
         '<div class="cam-player-wrap" id="pwrap-' + c.id + '">' +
           '<div class="cam-zoom-stage" id="vid-wrap-' + c.id + '" style="background:#000;position:relative">' +
-            '<img src="' + thumbUrl + '" style="width:100%;height:100%;object-fit:cover;opacity:.75" onerror="this.style.display=\'none\'" alt="">' +
+            '<img src="' + thumbUrl + '" style="width:100%;height:100%;object-fit:fill;opacity:.75" onerror="this.style.display=\'none\'" alt="">' +
           '</div>' +
           '<div class="cam-zoom-pill" id="zpill-' + c.id + '">1.0x</div>' +
           '<div class="cam-overlay" id="ovl-' + c.id + '">' +
@@ -3848,15 +3852,25 @@ async function abrirModuloCamara() {
           '</div>' +
         '</div>' +
       '</div>'
-    }).join('') + '</div><button class="mod-btn secondary" style="margin-top:6px" onclick="sfxTap();mostrarMasApp(\'eyes\')">M&aacute;s controles</button>'
+    }).join('') + '</div><button class="mod-btn secondary" style="margin-top:10px" onclick="sfxTap();mostrarMasApp(\'eyes\')">M&aacute;s controles</button>'
 
   } catch(e) {
     mb.innerHTML = '<div class="mod-card" style="text-align:center;padding:32px;color:var(--red);font-size:15px">Error cargando cámaras: ' + e.message + '</div>'
   }
 }
 
+function salirVistaCamaraUnica() {
+  var grid = document.getElementById('cam-grid-main')
+  var btnTodas = document.getElementById('btn-cam-todas')
+  document.querySelectorAll('.cam-card.cam-expanded').forEach(function(el) { el.classList.remove('cam-expanded') })
+  if (grid) grid.classList.remove('cam-solo')
+  if (btnTodas) btnTodas.style.display = 'none'
+}
+
 function seleccionarCamara(camId, soloExpandir = false) {
   var card = document.getElementById('cam-' + camId)
+  var grid = document.getElementById('cam-grid-main')
+  var btnTodas = document.getElementById('btn-cam-todas')
   if (!card) return
   var yaExp = card.classList.contains('cam-expanded')
   document.querySelectorAll('.cam-card.cam-expanded').forEach(function(el) {
@@ -3864,8 +3878,12 @@ function seleccionarCamara(camId, soloExpandir = false) {
   })
   if (soloExpandir) card.classList.add('cam-expanded')
   else card.classList.toggle('cam-expanded', !yaExp)
-  if (card.classList.contains('cam-expanded')) {
-    setTimeout(function() { card.scrollIntoView({ behavior: 'smooth', block: 'nearest' }) }, 80)
+  var activa = card.classList.contains('cam-expanded')
+  if (grid) grid.classList.toggle('cam-solo', activa)
+  if (btnTodas) btnTodas.style.display = activa ? 'inline-flex' : 'none'
+  if (activa) {
+    var mb = document.getElementById('modulo-body')
+    if (mb) mb.scrollTop = 0
   }
 }
 

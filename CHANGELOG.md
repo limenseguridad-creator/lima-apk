@@ -1,5 +1,10 @@
 # Changelog — Limen One
 
+## Build 81 — 2026-12-14
+### Polish Cámaras: Estiramiento horizontal 16:9 sin recorte + Vista exclusiva borde a borde al seleccionar cámara
+- **Formato 16:9 sin recorte (`object-fit: fill !important`):** eliminado el viejo `object-fit: cover` duplicado que recortaba las cámaras; el stream 4:3 anamórfico del DVR Dahua ahora se estira horizontalmente a 16:9 completo en tarjetas, miniaturas y pantalla completa (`100vw`).
+- **Vista exclusiva borde a borde (`.cam-grid.cam-solo`):** al seleccionar o reproducir una cámara, se ocultan las demás y el video ocupa la pantalla de borde a borde (`calc(100% + 32px)`), con botón **`← Ver todas las cámaras`** y soporte del botón **Atrás** de Android para volver a la grilla.
+
 ## Build 80 — 2026-12-13
 ### Polish & UX: Fix posición de avisos (`#toast`) + Confirmación limpia de Bypass (30s) sin cuenta regresiva
 - **Fix `#toast`:** corregido `position: fixed !important; z-index: 999` para que los avisos flotantes verdes/rojos aparezcan siempre abajo sobre cualquier pantalla (eliminado el recuadro verde asomado arriba al cambiar el PIN).
