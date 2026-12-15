@@ -3247,7 +3247,32 @@ async function hacerLogin() {
     btn.disabled = false; btn.textContent = 'INGRESAR'
   }
 }
-function logout() { voipDesconectar(); localStorage.clear(); location.reload() }
+async function logout() {
+  const tk = getToken() || ''
+  const fcmTk = localStorage.getItem('lima_fcm_token') || ''
+  if (tk) {
+    try {
+      const ac = typeof AbortController !== 'undefined' ? new AbortController() : null
+      const tmr = ac ? setTimeout(() => ac.abort(), 3000) : null
+      await fetch(API_BASE + '/api/push/unregister', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + tk },
+        body: JSON.stringify({ token: fcmTk }),
+        signal: ac ? ac.signal : undefined
+      })
+      if (tmr) clearTimeout(tmr)
+    } catch {}
+  }
+  try {
+    const PN = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.PushNotifications
+    if (PN && typeof PN.removeAllDeliveredNotifications === 'function') {
+      await PN.removeAllDeliveredNotifications().catch(() => {})
+    }
+  } catch {}
+  voipDesconectar()
+  localStorage.clear()
+  location.reload()
+}
 
 // ════════════════════════════════════════════════════
 //  ESTADO INICIAL
@@ -3445,6 +3470,7 @@ async function inicializarPushFCM() {
     }
     PN.addListener('registration', async function(tok) {
       if (!tok || !tok.value) return
+      try { localStorage.setItem('lima_fcm_token', tok.value) } catch {}
       try {
         await fetch(API_BASE + '/api/push/register', {
           method: 'POST',

@@ -1,5 +1,9 @@
 # Changelog — Limen One
 
+## Build 89 — 2026-12-15
+### Fix: Baja automática de notificaciones push (FCM) al cerrar sesión
+- **Cerrar sesión (`logout`):** guarda el token FCM del dispositivo (`lima_fcm_token`), llama a `POST /api/push/unregister` antes de limpiar `localStorage` para dejar de recibir notificaciones push en ese celular (sin afectar otros dispositivos del mismo usuario) y limpia las notificaciones visibles en la barra de Android.
+
 ## Build 88 — 2026-12-15
 ### Feature: Distinción visual de Modo Noche (violeta LIMEN)
 - **Estado `parcial` / Modo Noche:** badge **● NOCHE** en Home y **Armado Noche** dentro de *Mi Alarma* pintados en violeta/índigo oficial LIMEN (`#818cf8` / `#a5b4fc`, compatible con modo oscuro y claro), diferenciándolo claramente de **Armado Total** (rojo) y **Desarmado** (verde).
