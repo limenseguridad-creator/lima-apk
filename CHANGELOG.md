@@ -1,5 +1,9 @@
 # Changelog — Limen One
 
+## Build 88 — 2026-12-15
+### Feature: Distinción visual de Modo Noche (violeta LIMEN)
+- **Estado `parcial` / Modo Noche:** badge **● NOCHE** en Home y **Armado Noche** dentro de *Mi Alarma* pintados en violeta/índigo oficial LIMEN (`#818cf8` / `#a5b4fc`, compatible con modo oscuro y claro), diferenciándolo claramente de **Armado Total** (rojo) y **Desarmado** (verde).
+
 ## Build 87 — 2026-12-14
 ### Feature: Conexión VoIP / PTT inmediata (sin espera de 5s)
 - **VoIP / PTT (`voipAtender`):** eliminada la cuenta regresiva previa de 5 segundos para conectar el audio inmediatamente (`_contestarVoip()`) sobre fondo oficial LIMEN (`#080b14`).

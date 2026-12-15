@@ -101,6 +101,9 @@ button,input,textarea,select{font-family:var(--font-ui)}
 body.st-armado    #estado-dot{background:var(--red);box-shadow:0 0 6px var(--red)}
 body.st-armado    #estado-txt{color:var(--red)}
 body.st-armado    #estado-badge{border-color:rgba(239,68,68,.35)}
+body.st-parcial   #estado-dot{background:var(--p);box-shadow:0 0 6px var(--p)}
+body.st-parcial   #estado-txt{color:var(--pL)}
+body.st-parcial   #estado-badge{border-color:rgba(129,140,248,.45)}
 body.st-desarmado #estado-dot{background:var(--green);box-shadow:0 0 6px var(--green)}
 body.st-desarmado #estado-txt{color:var(--green)}
 body.st-desarmado #estado-badge{border-color:rgba(34,197,94,.35)}
@@ -176,6 +179,7 @@ body.st-panico    .sc-ico svg{stroke:var(--orange)}
 .notif-body{font-size:16px;color:var(--text2);line-height:1.5;white-space:pre-wrap}
 .alarma-status{font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;padding:4px 9px;border-radius:8px;background:var(--bg3);color:var(--muted);border:1px solid var(--border);transition:all .4s}
 .alarma-status.arm{background:rgba(239,68,68,.1);color:#f87171;border-color:rgba(239,68,68,.4)}
+.alarma-status.noc{background:rgba(129,140,248,.14);color:var(--pL);border-color:rgba(129,140,248,.48)}
 .alarma-status.des{background:rgba(34,197,94,.1);color:#4ade80;border-color:rgba(34,197,94,.4)}
 .alarma-status.pan{background:rgba(245,158,11,.1);color:#fbbf24;border-color:rgba(245,158,11,.4);animation:blink-d .5s infinite alternate}
 .tile-panico{grid-column:1/-1;background:rgba(239,68,68,.05);border-color:rgba(239,68,68,.2);flex-direction:row;align-items:center;padding:15px 18px;gap:14px}
@@ -267,6 +271,7 @@ body.st-panico    .sc-ico svg{stroke:var(--orange)}
 .mod-card-row{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .mod-estado-badge{padding:8px 18px;border-radius:20px;font-size:17px;font-weight:800;letter-spacing:1px;text-transform:uppercase}
 .mod-estado-badge.armado{background:var(--red-dim);border:1.5px solid rgba(239,68,68,.45);color:var(--red-glow)}
+.mod-estado-badge.parcial{background:rgba(129,140,248,.16);border:1.5px solid rgba(129,140,248,.5);color:var(--pL)}
 .mod-estado-badge.desarmado{background:var(--green-dim);border:1.5px solid rgba(34,197,94,.45);color:var(--green-glow)}
 .mod-estado-badge.desconocido{background:var(--bg3);border:1px solid var(--border2);color:var(--text2)}
 .mod-estado-badge.alarma{background:var(--amber-dim);border:1.5px solid rgba(245,158,11,.55);color:var(--amber-glow)}
@@ -371,10 +376,12 @@ body.theme-light{
   --text:#0f172a;--text2:#334155;--muted:#64748b;
 }
 body.theme-light.st-armado .status-card-main{--cut-fill:#fef2f2}
+body.theme-light.st-parcial .status-card-main{--cut-fill:#eef2ff}
 body.theme-light.st-desarmado .status-card-main{--cut-fill:#f0fdf4}
 body.theme-light.st-panico .status-card-main{--cut-fill:#fffbeb}
 body.theme-light .tile-panico{--cut-fill:#fef2f2}
 body.theme-light .mod-estado-badge.armado,body.theme-light .alarma-status.arm{--cut-fill:#fee2e2}
+body.theme-light .mod-estado-badge.parcial,body.theme-light .alarma-status.noc{--cut-fill:#e0e7ff;color:#4338ca}
 body.theme-light .mod-estado-badge.desarmado,body.theme-light .alarma-status.des{--cut-fill:#dcfce7}
 body.theme-light .mod-btn.danger{--cut-fill:#fee2e2;color:#b91c1c}
 body.theme-light .mod-btn.success{--cut-fill:#dcfce7;color:#15803d}
@@ -486,6 +493,7 @@ body.st-panico .status-card-main{--cut-border:rgba(245,158,11,.7);--cut-fill:#1c
 }
 .ota-btn,.btn-login{--cut-border:var(--p);--cut-fill:var(--pD)}
 .mod-estado-badge.armado{--cut-border:rgba(239,68,68,.65);--cut-fill:#241118}
+.mod-estado-badge.parcial{--cut-border:rgba(129,140,248,.6);--cut-fill:#15142b;color:var(--pL)}
 .mod-estado-badge.desarmado{--cut-border:rgba(34,197,94,.65);--cut-fill:#0f261b}
 .mod-estado-badge.alarma{--cut-border:rgba(245,158,11,.7);--cut-fill:#241c0d}
 .mod-estado-badge.desconocido{--cut-border:rgba(129,140,248,.35);--cut-fill:var(--bg3)}
@@ -521,6 +529,7 @@ body.st-armado .sc-ico{--cut-border:rgba(239,68,68,.55);--cut-fill:#241118}
 body.st-desarmado .sc-ico{--cut-border:rgba(34,197,94,.55);--cut-fill:#0f261b}
 body.st-panico .sc-ico{--cut-border:rgba(245,158,11,.6);--cut-fill:#241c0d}
 .alarma-status.arm{--cut-border:rgba(239,68,68,.55);--cut-fill:#241118}
+.alarma-status.noc{--cut-border:rgba(129,140,248,.6);--cut-fill:#15142b;color:var(--pL)}
 .alarma-status.des{--cut-border:rgba(34,197,94,.55);--cut-fill:#0f261b}
 .alarma-status.pan{--cut-border:rgba(245,158,11,.6);--cut-fill:#241c0d}
 #toast.t-ok{--cut-border:var(--green);--cut-fill:var(--bg2)}
@@ -1005,7 +1014,7 @@ function dispararBarridoEstado(color = 'violet') {
 }
 
 function setEstado(estado, label) {
-  document.body.classList.remove('st-armado','st-desarmado','st-panico','st-bloqueado')
+  document.body.classList.remove('st-armado','st-parcial','st-desarmado','st-panico','st-bloqueado')
   document.body.classList.add('st-' + estado)
   const et = document.getElementById('estado-txt')
   if (et) et.textContent = label.toUpperCase()
@@ -1017,7 +1026,8 @@ function setEstado(estado, label) {
   const aS = document.getElementById('alarma-status')
   if (aS) {
     aS.className = 'alarma-status'
-    if (estado === 'armado')    { aS.classList.add('arm'); aS.textContent = '● ARMADO' }
+    if (estado === 'armado')         { aS.classList.add('arm'); aS.textContent = '● ARMADO' }
+    else if (estado === 'parcial')   { aS.classList.add('noc'); aS.textContent = '● NOCHE' }
     else if (estado === 'desarmado') { aS.classList.add('des'); aS.textContent = '● DESARMADO' }
     else if (estado === 'panico')    { aS.classList.add('pan'); aS.textContent = '● PÁNICO' }
     else { aS.textContent = '—' }
@@ -1601,7 +1611,8 @@ async function abrirModuloAlarma(forceLive = false, silent = false) {
       else estadoKey = pn.armado ? 'armado' : 'desarmado'
     }
 
-    const ec = (estadoKey === 'armado' || estadoKey === 'parcial') ? 'armado'
+    const ec = estadoKey === 'armado' ? 'armado'
+             : estadoKey === 'parcial' ? 'parcial'
              : estadoKey === 'desarmado' ? 'desarmado'
              : (estadoKey === 'alarma' || estadoKey === 'panico') ? 'alarma'
              : 'desconocido'
@@ -1761,7 +1772,8 @@ async function abrirModuloAlarma(forceLive = false, silent = false) {
         </div>` : ''}
       </div>
     `
-    if (estadoKey === 'armado' || estadoKey === 'parcial') setEstado('armado', el)
+    if (estadoKey === 'armado') setEstado('armado', el)
+    else if (estadoKey === 'parcial') setEstado('parcial', el)
     else if (estadoKey === 'desarmado') setEstado('desarmado', 'Desarmado')
     else if (estadoKey === 'alarma' || estadoKey === 'panico') setEstado('panico', el)
     setSirenaHome(Boolean(pn.firing || pn.sirenActiva))
@@ -3254,7 +3266,7 @@ async function cargarEstado() {
         if (enAlerta) {
           setEstado('panico', 'ALARMA ACTIVA')
         } else if (Date.now() - _ultimoPanicoTs > 15000) {
-          setEstado(pn.armado ? 'armado' : 'desarmado', pn.armado ? (pn.parcial ? 'Armado Noche' : 'Armado') : 'Desarmado')
+          setEstado(pn.armado ? (pn.parcial ? 'parcial' : 'armado') : 'desarmado', pn.armado ? (pn.parcial ? 'Armado Noche' : 'Armado') : 'Desarmado')
         }
       }
     }
