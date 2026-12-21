@@ -1,5 +1,9 @@
 # Changelog — Limen One
 
+## Build 90 — 2026-12-21
+### Feature: Botón de 1 toque para activar/pausar avisos de cámaras
+- **Control de avisos de detección (`Mis Cámaras` y `Alertas`):** botón grande LIMEN 45° para alternar entre **Avisos de cámaras: ACTIVOS** y **PAUSADOS**, sincronizado con `GET/POST /api/push/prefs` en `limen-ai` (pausa notificaciones push FCM y banners emergentes de cámaras sin afectar nunca las alertas críticas de Alarma o Pánico).
+
 ## Build 89 — 2026-12-15
 ### Fix: Baja automática de notificaciones push (FCM) al cerrar sesión
 - **Cerrar sesión (`logout`):** guarda el token FCM del dispositivo (`lima_fcm_token`), llama a `POST /api/push/unregister` antes de limpiar `localStorage` para dejar de recibir notificaciones push en ese celular (sin afectar otros dispositivos del mismo usuario) y limpia las notificaciones visibles en la barra de Android.

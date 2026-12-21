@@ -3505,8 +3505,75 @@ async function inicializarPushFCM() {
 let _ahuTimer = null
 let _ultimoAlertaNotificado = Number(localStorage.getItem('lima_alert_last_seen') || 0)
 
+function _getCamAlertsLocal() {
+  return localStorage.getItem('limen_cam_alerts') !== '0'
+}
+
+function _renderBtnAvisosCamHtml() {
+  const on = _getCamAlertsLocal()
+  const cls = on ? 'mod-btn success' : 'mod-btn secondary'
+  const ico = on ? bdIcon('bell-ring', 17) : bdIcon('bell-off', 17)
+  const txt = on ? 'Avisos de c&aacute;maras: ACTIVOS' : 'Avisos de c&aacute;maras: PAUSADOS'
+  const sty = on
+    ? 'width:100%;min-height:50px;font-size:15px;margin-bottom:8px;justify-content:center;gap:9px'
+    : 'width:100%;min-height:50px;font-size:15px;margin-bottom:8px;justify-content:center;gap:9px;color:var(--orange)'
+  return `<button class="${cls} js-cam-alerts-btn" style="${sty}" onclick="toggleAvisosCamaras()">${ico}<span>${txt}</span></button>`
+}
+
+function _actualizarBotonesAvisosCam() {
+  const on = _getCamAlertsLocal()
+  const ico = on ? bdIcon('bell-ring', 17) : bdIcon('bell-off', 17)
+  const txt = on ? 'Avisos de cámaras: ACTIVOS' : 'Avisos de cámaras: PAUSADOS'
+  document.querySelectorAll('.js-cam-alerts-btn').forEach(btn => {
+    btn.classList.remove('success', 'secondary')
+    btn.classList.add(on ? 'success' : 'secondary')
+    btn.style.color = on ? '' : 'var(--orange)'
+    btn.innerHTML = `${ico}<span>${txt}</span>`
+  })
+}
+
+async function cargarPrefAvisosCamaras() {
+  try {
+    const tk = getToken()
+    if (!tk) return
+    const r = await fetch(API_BASE + '/api/push/prefs', {
+      headers: { Authorization: 'Bearer ' + tk }
+    })
+    const d = await r.json().catch(() => ({}))
+    if (d && d.ok && typeof d.cam_alerts_enabled === 'boolean') {
+      localStorage.setItem('limen_cam_alerts', d.cam_alerts_enabled ? '1' : '0')
+      _actualizarBotonesAvisosCam()
+    }
+  } catch {}
+}
+
+async function toggleAvisosCamaras() {
+  sfxTap()
+  const next = !_getCamAlertsLocal()
+  localStorage.setItem('limen_cam_alerts', next ? '1' : '0')
+  _actualizarBotonesAvisosCam()
+  try {
+    const tk = getToken()
+    if (tk) {
+      const r = await fetch(API_BASE + '/api/push/prefs', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + tk },
+        body: JSON.stringify({ cam_alerts_enabled: next })
+      })
+      const d = await r.json().catch(() => ({}))
+      if (!r.ok || !d.ok) throw new Error(d.error || 'Error guardando preferencia')
+    }
+    toast(next ? 'Avisos de cámaras activados' : 'Avisos de cámaras pausados (alarmas siguen activas)', next ? 'ok' : '')
+  } catch (e) {
+    localStorage.setItem('limen_cam_alerts', !next ? '1' : '0')
+    _actualizarBotonesAvisosCam()
+    toast('No se pudo guardar el cambio', 'err')
+  }
+}
+
 function mostrarHeadsUpAlerta(a) {
   if (localStorage.getItem('limen_notif_enabled') === '0') return
+  if (a && _categoriaAlerta(a) === 'camara' && !_getCamAlertsLocal()) return
   const el = document.getElementById('alert-heads-up')
   if (!el || !a) return
   const th = document.getElementById('ahu-thumb')
@@ -3882,6 +3949,7 @@ function renderListaAlertasSeguridad(allRows) {
     ? `<button class="mod-btn secondary compact" style="width:100%;min-height:40px;padding:6px 10px;font-size:13px;margin-top:4px;color:#fca5a5" onclick="confirmarBorrarTodasAlertas()">${bdIcon('trash',15)} Borrar notificaciones y capturas</button>`
     : ''
   const filtrosHtml = `<div style="display:flex;flex-direction:column;gap:6px;margin-bottom:4px">
+    ${_renderBtnAvisosCamHtml()}
     <div style="display:flex;gap:8px;flex-wrap:wrap">
       ${chip('all', 'Todas', rows.length)}
       ${chip('camara', 'C&aacute;maras', cCam)}
@@ -3943,6 +4011,7 @@ async function abrirAlertasSeguridad() {
   document.getElementById('alert-heads-up')?.classList.remove('show')
   document.getElementById('modulo-titulo').textContent = 'Alertas y Detecciones'
   document.getElementById('modulo-panel').classList.add('show')
+  cargarPrefAvisosCamaras()
   await _cargarSnapsLocales()
   const cached = _getAlertasHistLocal()
   if (cached.length) renderListaAlertasSeguridad(cached)
@@ -4210,7 +4279,7 @@ async function abrirModuloCamara() {
     var esc = function(s) { return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;') }
     window._camData = {}
     cams.forEach(function(c) { window._camData[c.id] = c })
-    mb.innerHTML = '<button id="btn-cam-todas" class="mod-btn secondary" style="display:none;margin-bottom:10px" onclick="sfxTap();salirVistaCamaraUnica()">&larr; Ver todas las c&aacute;maras</button><div class="cam-grid" id="cam-grid-main">' + cams.map(function(c) {
+    mb.innerHTML = _renderBtnAvisosCamHtml() + '<button id="btn-cam-todas" class="mod-btn secondary" style="display:none;margin-bottom:10px" onclick="sfxTap();salirVistaCamaraUnica()">&larr; Ver todas las c&aacute;maras</button><div class="cam-grid" id="cam-grid-main">' + cams.map(function(c) {
       var thumbUrl = API_BASE + '/api/camaras/' + c.id + '/thumb.jpg?token=' + encodeURIComponent(token)
       return '<div class="cam-card" id="cam-' + c.id + '">' +
         '<div class="cam-header" onclick="seleccionarCamara(' + c.id + ')">' +
@@ -4233,6 +4302,7 @@ async function abrirModuloCamara() {
         '</div>' +
       '</div>'
     }).join('') + '</div><button class="mod-btn secondary" style="margin-top:10px" onclick="sfxTap();mostrarMasApp(\'eyes\')">M&aacute;s controles</button>'
+    cargarPrefAvisosCamaras()
 
   } catch(e) {
     mb.innerHTML = '<div class="mod-card" style="text-align:center;padding:32px;color:var(--red);font-size:15px">Error cargando cámaras: ' + e.message + '</div>'
